@@ -6,6 +6,24 @@ const config: Config = {
     extend: {
       // Brand palette — values live in globals.css (:root --pp-*).
       colors: {
+        // The new app's design tokens (src/design/tokens.ts → tokens.css).
+        ds: {
+          page: "var(--ds-color-page)",
+          surface: "var(--ds-color-surface)",
+          muted: "var(--ds-color-surface-muted)",
+          line: "var(--ds-color-line)",
+          text: "var(--ds-color-text)",
+          "text-muted": "var(--ds-color-text-muted)",
+          primary: "var(--ds-color-primary)",
+          "on-primary": "var(--ds-color-on-primary)",
+          focus: "var(--ds-color-focus)",
+          success: "var(--ds-color-success)",
+          "success-soft": "var(--ds-color-success-soft)",
+          warning: "var(--ds-color-warning)",
+          "warning-soft": "var(--ds-color-warning-soft)",
+          danger: "var(--ds-color-danger)",
+          "danger-soft": "var(--ds-color-danger-soft)",
+        },
         pp: {
           primary: "rgb(var(--pp-primary) / <alpha-value>)",
           "primary-strong": "rgb(var(--pp-primary-strong) / <alpha-value>)",
@@ -37,6 +55,25 @@ const config: Config = {
           nav: "rgb(var(--kid-nav) / <alpha-value>)",
         },
       },
+      borderRadius: {
+        "ds-sm": "var(--ds-radius-sm)",
+        "ds-md": "var(--ds-radius-md)",
+        "ds-lg": "var(--ds-radius-lg)",
+        "ds-xl": "var(--ds-radius-xl)",
+        "ds-pill": "var(--ds-radius-pill)",
+      },
+      fontSize: {
+        "ds-xs": "var(--ds-font-size-xs)",
+        "ds-sm": "var(--ds-font-size-sm)",
+        "ds-md": "var(--ds-font-size-md)",
+        "ds-lg": "var(--ds-font-size-lg)",
+        "ds-xl": "var(--ds-font-size-xl)",
+        "ds-2xl": "var(--ds-font-size-2xl)",
+        "ds-3xl": "var(--ds-font-size-3xl)",
+      },
+      minHeight: { "ds-tap": "var(--ds-size-tap)" },
+      minWidth: { "ds-tap": "var(--ds-size-tap)" },
+      maxWidth: { "ds-content": "var(--ds-size-content)" },
       fontFamily: {
         kid: ["var(--font-figtree)", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
         sans: [

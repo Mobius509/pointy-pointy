@@ -1,7 +1,7 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
-import { dbForRequest } from "@/server/db/client";
+import { dbForRequest, type Db } from "@/server/db/client";
 import { ApiError } from "./errors";
 import type { Caller, Endpoint, Method } from "./endpoint";
 import { ENDPOINTS } from "./endpoints";
@@ -50,6 +50,32 @@ function parse<T extends z.ZodType>(schema: T | undefined, value: unknown, where
 const json = (status: number, body: unknown) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
+// Who's calling (from their token or sign-in cookie), checked against the
+// endpoint's access level.
+export async function identify(db: Db, token: string | undefined, def: Endpoint): Promise<Caller> {
+  const { data: claims } = await db.auth.getClaims(token);
+  const sub = claims?.claims?.sub;
+  if (!sub) throw new ApiError("unauthenticated", "Sign in first");
+  const caller: Caller = { id: sub, anonymous: Boolean(claims.claims.is_anonymous) };
+  if (def.access === "account" && caller.anonymous) throw new ApiError("forbidden", "A parent needs to do that");
+  if (def.access === "device" && !caller.anonymous) throw new ApiError("forbidden", "Do this from the kid's device");
+  return caller;
+}
+
+// Validate the input and run the endpoint — shared by HTTP and in-process calls.
+export async function execute(
+  def: Endpoint,
+  ctx: { db: Db; caller: Caller; req: Request },
+  input: { params?: unknown; query?: unknown; body?: unknown },
+) {
+  return def.handler({
+    ...ctx,
+    params: parse(def.params, input.params ?? {}, "path"),
+    query: parse(def.query, input.query ?? {}, "query"),
+    body: parse(def.body, input.body, "body"),
+  });
+}
+
 export async function handle(req: Request): Promise<Response> {
   try {
     const url = new URL(req.url);
@@ -59,16 +85,7 @@ export async function handle(req: Request): Promise<Response> {
     const def = c.def;
 
     const { db, token } = await dbForRequest(req);
-    const { data: claims } = await db.auth.getClaims(token);
-    const sub = claims?.claims?.sub;
-    if (!sub) throw new ApiError("unauthenticated", "Sign in first");
-    const caller: Caller = { id: sub, anonymous: Boolean(claims.claims.is_anonymous) };
-    if (def.access === "account" && caller.anonymous) {
-      throw new ApiError("forbidden", "A parent needs to do that");
-    }
-    if (def.access === "device" && !caller.anonymous) {
-      throw new ApiError("forbidden", "Do this from the kid's device");
-    }
+    const caller = await identify(db, token, def);
 
     let rawBody: unknown;
     if (def.body) {
@@ -79,14 +96,7 @@ export async function handle(req: Request): Promise<Response> {
         throw new ApiError("invalid", "The request body isn't valid JSON");
       }
     }
-    const result = await def.handler({
-      db,
-      caller,
-      req,
-      params: parse(def.params, params, "path"),
-      query: parse(def.query, Object.fromEntries(url.searchParams), "query"),
-      body: parse(def.body, rawBody, "body"),
-    });
+    const result = await execute(def, { db, caller, req }, { params, query: Object.fromEntries(url.searchParams), body: rawBody });
     return json(def.status ?? 200, { data: result ?? null });
   } catch (e) {
     if (e instanceof ApiError) {

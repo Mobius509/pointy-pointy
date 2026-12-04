@@ -2,6 +2,8 @@ import { z } from "zod";
 import { endpoint } from "../endpoint";
 import { ApiError, compact, must } from "../errors";
 import { Frequency, Id, Ok, ok, Task, toTask } from "../models";
+import { addDays, computePeriodKey, todayInTimezone } from "@/server/domain/time";
+import { kidHousehold } from "@/server/services/family";
 import type { Db } from "@/server/db/client";
 
 const TaskFields = z.object({
@@ -106,5 +108,56 @@ export const removeTask = endpoint({
     const removed = must(await db.from("tasks").delete().eq("id", params.taskId).select("id"));
     if (!removed.length) throw new ApiError("not_found", "Not found");
     return ok;
+  },
+});
+
+const TodayTask = z
+  .object({
+    task: Task,
+    state: z.enum(["open", "pending", "approved"]).describe("This period: not done, waiting for a parent, approved"),
+    completionId: Id.nullable(),
+  })
+  .meta({ id: "TodayTask" });
+
+export const kidToday = endpoint({
+  method: "GET",
+  path: "/kids/{kidId}/today",
+  tag: "Tasks",
+  summary: "A kid's tasks for now, each with where it stands this period, and their suggestions waiting",
+  access: "member",
+  params: z.object({ kidId: Id }),
+  response: z
+    .object({
+      today: z.string(),
+      tasks: z.array(TodayTask),
+      suggestions: z.array(z.object({ id: Id, name: z.string() })),
+    })
+    .meta({ id: "KidToday" }),
+  async handler({ db, params }) {
+    const { householdId, timezone } = await kidHousehold(db, params.kidId);
+    const [tasks, done] = await Promise.all([
+      db.from("tasks").select("*, task_assignments(kid_id)").eq("household_id", householdId).eq("active", true).order("sort_order").order("created_at"),
+      db
+        .from("completions")
+        .select("id, task_id, kind, name, period_key, status")
+        .eq("kid_id", params.kidId)
+        .in("status", ["pending", "approved"])
+        .gte("completed_on", addDays(todayInTimezone(timezone), -400)),
+    ]);
+    const completions = must(done);
+    const mine = must(tasks).filter((t) => !t.task_assignments.length || t.task_assignments.some((a) => a.kid_id === params.kidId));
+    return {
+      today: todayInTimezone(timezone),
+      tasks: mine.map((t) => {
+        const period = computePeriodKey(t.frequency, timezone);
+        const c = completions.find((x) => x.task_id === t.id && x.period_key === period);
+        return {
+          task: toTask(t, t.task_assignments.map((a) => a.kid_id)),
+          state: !c ? ("open" as const) : c.status === "approved" ? ("approved" as const) : ("pending" as const),
+          completionId: c?.id ?? null,
+        };
+      }),
+      suggestions: completions.filter((c) => c.kind === "proposal" && c.status === "pending").map((c) => ({ id: c.id, name: c.name })),
+    };
   },
 });

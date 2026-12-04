@@ -38,6 +38,13 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
+  // The new app (overhaul): parents sign in before the parent pages.
+  if (path.startsWith("/parent") && !user) {
+    const signIn = request.nextUrl.clone();
+    signIn.pathname = "/account/sign-in";
+    signIn.search = "";
+    return NextResponse.redirect(signIn);
+  }
   const parentMatch = path.match(/^\/h\/[^/]+\/parent/);
   if (parentMatch && !user) {
     const signIn = request.nextUrl.clone();
@@ -49,8 +56,8 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-// Only run on /h/* so we don't burn server cycles refreshing cookies on
+// Only run on the app's pages (old /h/*, and the new app) so we don't burn server cycles refreshing cookies on
 // marketing/auth pages or static asset requests.
 export const config = {
-  matcher: ["/h/:path*"],
+  matcher: ["/h/:path*", "/parent/:path*", "/kid/:path*", "/account/:path*", "/api/v1/:path*"],
 };

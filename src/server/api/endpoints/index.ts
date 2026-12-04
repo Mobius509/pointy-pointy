@@ -10,8 +10,7 @@ import * as devices from "./devices";
 import * as arcade from "./arcade";
 
 // Every /api/v1 endpoint, keyed by its operation id (the export name).
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const ENDPOINTS: Record<string, Endpoint<any, any, any, any>> = {
+export const ENDPOINTS = {
   ...family,
   ...kids,
   ...tasks,
@@ -21,4 +20,7 @@ export const ENDPOINTS: Record<string, Endpoint<any, any, any, any>> = {
   ...streaks,
   ...devices,
   ...arcade,
-};
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+} satisfies Record<string, Endpoint<any, any, any, any>>;
+
+export type Op = keyof typeof ENDPOINTS;

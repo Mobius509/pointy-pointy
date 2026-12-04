@@ -1,0 +1,93 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { attempt } from "@/server/api/call";
+import { parentHousehold, parentSession } from "@/server/session";
+
+export type ActionState = { error?: string; ok?: string; code?: { code: string; expiresAt: string } } | undefined;
+
+const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const n = (f: FormData, k: string) => (f.get(k) === null || s(f, k) === "" ? undefined : Number(s(f, k)));
+
+// Set up the family and the first kid.
+export async function setUpFamily(_: ActionState, form: FormData): Promise<ActionState> {
+  const { household } = await parentSession();
+  let hid = household?.id;
+  if (!hid) {
+    const h = await attempt("createHousehold", { body: { name: s(form, "family"), timezone: s(form, "timezone") || "UTC" } });
+    if (!h.ok) return { error: h.message };
+    hid = h.data.id;
+  }
+  const kid = await attempt("addKid", { params: { householdId: hid }, body: { name: s(form, "kid") } });
+  if (!kid.ok) return { error: kid.message };
+  const pin = s(form, "pin");
+  if (pin) {
+    const p = await attempt("setPin", { params: { kidId: kid.data.id }, body: { pin } });
+    if (!p.ok) return { error: p.message };
+  }
+  redirect("/parent/pair");
+}
+
+export async function makePairingCode(): Promise<ActionState> {
+  const { household } = await parentHousehold();
+  const r = await attempt("createPairingCode", { params: { householdId: household.id } });
+  return r.ok ? { code: r.data } : { error: r.message };
+}
+
+async function done<T extends { ok: boolean; message?: string }>(r: T, path = "/parent"): Promise<ActionState> {
+  revalidatePath(path);
+  return r.ok ? { ok: "Done" } : { error: r.message };
+}
+
+export async function approve(_: ActionState, form: FormData): Promise<ActionState> {
+  return done(await attempt("approve", { params: { completionId: s(form, "id") }, body: { points: n(form, "points") } }));
+}
+export async function deny(_: ActionState, form: FormData): Promise<ActionState> {
+  return done(await attempt("deny", { params: { completionId: s(form, "id") } }));
+}
+export async function approveAll(_: ActionState, form: FormData): Promise<ActionState> {
+  return done(await attempt("approveAll", { params: { kidId: s(form, "kidId") }, body: {} }));
+}
+export async function giveBonus(_: ActionState, form: FormData): Promise<ActionState> {
+  return done(
+    await attempt("awardBonus", {
+      params: { kidId: s(form, "kidId") },
+      body: { points: n(form, "points") ?? 0, label: s(form, "label") || "Bonus" },
+    }),
+  );
+}
+export async function undo(_: ActionState, form: FormData): Promise<ActionState> {
+  return done(await attempt("undoPoints", { params: { entryId: s(form, "id") } }));
+}
+
+export async function addTask(_: ActionState, form: FormData): Promise<ActionState> {
+  const { household } = await parentHousehold();
+  const r = await attempt("addTask", {
+    params: { householdId: household.id },
+    body: {
+      name: s(form, "name"),
+      description: s(form, "description") || null,
+      points: n(form, "points") ?? 0,
+      frequency: (s(form, "frequency") || "daily") as "daily",
+      kidIds: form.getAll("kidIds").map(String),
+    },
+  });
+  return done(r, "/parent/tasks");
+}
+export async function removeTask(_: ActionState, form: FormData): Promise<ActionState> {
+  return done(await attempt("removeTask", { params: { taskId: s(form, "id") } }), "/parent/tasks");
+}
+
+export async function addGoal(_: ActionState, form: FormData): Promise<ActionState> {
+  return done(
+    await attempt("addGoal", {
+      params: { kidId: s(form, "kidId") },
+      body: { name: s(form, "name"), targetPoints: n(form, "target") ?? 0 },
+    }),
+    "/parent/goal",
+  );
+}
+export async function redeemGoal(_: ActionState, form: FormData): Promise<ActionState> {
+  return done(await attempt("redeemGoal", { params: { goalId: s(form, "id") } }), "/parent/goal");
+}

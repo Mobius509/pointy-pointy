@@ -994,6 +994,57 @@
         }
       }
     },
+    "/api/v1/kids/{kidId}/today": {
+      "get": {
+        "operationId": "kidToday",
+        "summary": "A kid's tasks for now, each with where it stands this period, and their suggestions waiting",
+        "tags": [
+          "Tasks"
+        ],
+        "x-access": "member",
+        "parameters": [
+          {
+            "name": "kidId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/KidToday"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/households/{householdId}/completions": {
       "get": {
         "operationId": "listCompletions",
@@ -4120,6 +4171,46 @@
         ],
         "additionalProperties": false
       },
+      "KidToday": {
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TodayTask"
+            }
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "today",
+          "tasks",
+          "suggestions"
+        ],
+        "additionalProperties": false
+      },
       "Me": {
         "type": "object",
         "properties": {
@@ -4599,6 +4690,40 @@
         },
         "required": [
           "tickets"
+        ],
+        "additionalProperties": false
+      },
+      "TodayTask": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "$ref": "#/components/schemas/Task"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "pending",
+              "approved"
+            ],
+            "description": "This period: not done, waiting for a parent, approved"
+          },
+          "completionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "task",
+          "state",
+          "completionId"
         ],
         "additionalProperties": false
       }
