@@ -606,7 +606,7 @@ async function createBubbles(
     let x = shooter.x;
     let y = shooter.y;
     let vx = Math.cos(angle);
-    let vy = Math.sin(angle);
+    const vy = Math.sin(angle);
     ctx.fillStyle = color("primary", 0.5);
     const gap = R * 0.7;
     const reach = aimFrac >= 1 ? Infinity : (shooter.y - top) * aimFrac;

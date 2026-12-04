@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { arcadeMode, brokeRecently, nextReward, rewardSteps, streakRun, streakWeek } from "./streak-math";
+
+// task id → the days it was done
+const done = (entries: Record<string, string[]>) =>
+  new Map(Object.entries(entries).map(([t, days]) => [t, new Set(days)]));
+
+// Wed 2026-12-02 … dates below are around that week.
+const TODAY = "2026-12-02";
+
+describe("streakRun", () => {
+  it("counts back from today when today is done", () => {
+    const run = streakRun(["a"], done({ a: ["2026-11-30", "2026-12-01", TODAY] }), TODAY);
+    expect(run).toMatchObject({ length: 3, start: "2026-11-30", todayDone: true, todayToGo: 0 });
+  });
+
+  it("stays alive until midnight: counts from yesterday when today isn't done", () => {
+    const run = streakRun(["a"], done({ a: ["2026-11-30", "2026-12-01"] }), TODAY);
+    expect(run).toMatchObject({ length: 2, todayDone: false, todayLeft: ["a"], todayToGo: 1 });
+  });
+
+  it("a missed day breaks it", () => {
+    const run = streakRun(["a"], done({ a: ["2026-11-29", "2026-12-01"] }), TODAY);
+    expect(run.length).toBe(1);
+  });
+
+  it("needs every task unless tasksNeeded says otherwise", () => {
+    const days = done({ a: ["2026-12-01"], b: [] });
+    expect(streakRun(["a", "b"], days, TODAY).length).toBe(0);
+    expect(streakRun(["a", "b"], days, TODAY, { tasksNeeded: 1 }).length).toBe(1);
+  });
+
+  it("skips weekends without breaking (Fri then Mon is two in a row)", () => {
+    // Fri 2026-11-27, Mon 2026-11-30, Tue 2026-12-01
+    const days = done({ a: ["2026-11-27", "2026-11-30", "2026-12-01"] });
+    expect(streakRun(["a"], days, TODAY).length).toBe(2);
+    expect(streakRun(["a"], days, TODAY, { skipWeekends: true }).length).toBe(3);
+  });
+
+  it("is a rest day on a weekend that's skipped", () => {
+    const run = streakRun(["a"], done({ a: ["2026-12-04"] }), "2026-12-05", { skipWeekends: true });
+    expect(run).toMatchObject({ restDay: true, length: 1, todayToGo: 0 });
+  });
+
+  it("a day a parent counted (excused) counts", () => {
+    const run = streakRun(["a"], done({ a: ["2026-11-30"] }), TODAY, { excused: new Set(["2026-12-01"]) });
+    expect(run.length).toBe(2);
+  });
+
+  it("no tasks, no streak", () => {
+    expect(streakRun([], done({}), TODAY).length).toBe(0);
+  });
+});
+
+describe("rewards", () => {
+  const run = streakRun(["a"], done({ a: ["2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01"] }), TODAY);
+  it("reaches a reward every N days", () => {
+    expect(run.length).toBe(7);
+    expect(rewardSteps(run, 3)).toEqual([
+      { number: 1, reachedOn: "2026-11-27" },
+      { number: 2, reachedOn: "2026-11-30" },
+    ]);
+    expect(nextReward(run, 3)).toEqual({ at: 9, daysToGo: 2 });
+  });
+  it("ignores nonsense targets", () => {
+    expect(rewardSteps(run, 0)).toEqual([]);
+  });
+});
+
+describe("arcadeMode", () => {
+  it("is locked without a streak, random with one, pick after two weeks", () => {
+    expect(arcadeMode([]).mode).toBe("locked");
+    expect(arcadeMode([{ length: 3, skipWeekends: false }]).mode).toBe("random");
+    expect(arcadeMode([{ length: 14, skipWeekends: false }]).mode).toBe("pick");
+    expect(arcadeMode([{ length: 10, skipWeekends: true }])).toEqual({ mode: "pick", streakDays: 10, pickAt: 10 });
+  });
+});
+
+describe("streakWeek", () => {
+  it("labels Monday to Sunday", () => {
+    const week = streakWeek(["a"], done({ a: ["2026-11-30"] }), TODAY, { skipWeekends: true });
+    expect(week.map((d) => d.state)).toEqual(["done", "missed", "today", "upcoming", "upcoming", "rest", "rest"]);
+    expect(week[0].day).toBe("2026-11-30");
+  });
+});
+
+describe("brokeRecently", () => {
+  it("is true when a run ended in the last few days", () => {
+    expect(brokeRecently(["a"], done({ a: ["2026-11-29"] }), TODAY)).toBe(true);
+    expect(brokeRecently(["a"], done({ a: ["2026-11-20"] }), TODAY)).toBe(false);
+  });
+});

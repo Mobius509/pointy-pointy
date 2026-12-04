@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { getKidReminderTime } from "@/lib/v2/kid-ops";
 import { loadKidPage } from "../../_lib/kid-page";
