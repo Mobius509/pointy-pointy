@@ -9,6 +9,7 @@ cutover.
 |---|---|
 | Platforms at launch | Web + native iOS (SwiftUI), both on one shared API. Android later. |
 | Business model | Free + paid plan (subscription for extras). |
+| Publisher | Form and Function (the company behind OA Labs). |
 | Look and feel | New — designs coming from you; built on a token-driven design system so they drop in. |
 | Live app / data | Keeps running. The new app has its own clean schema; your family moves over at cutover. |
 
@@ -51,8 +52,13 @@ Replace or fix for a public product:
     (code or QR) and the kid unlocks with a PIN; short-lived kid tokens.
   - Roles: owner / parent; invites.
 - **Plans.** An `entitlements` table decides what a household can use,
-  checked server-side. Stripe (web) and StoreKit 2 (iOS), unified through
-  RevenueCat (recommended) so a subscription bought on either works on both.
+  checked server-side, fed from two sources:
+  - iOS: Apple in-app purchases (Apple is merchant of record), bought only
+    in the parent part of the app.
+  - Web: Dodo (Form and Function's existing merchant of record), via its
+    webhooks. Dodo has no RevenueCat integration, so we write this handler.
+  A subscription bought on either works on both. RevenueCat for the iOS
+  side is optional (it saves StoreKit plumbing); decide in phase 7.
 - **Design system.** Tokens (color, type, spacing, radius, motion) in one
   source file, generated into Tailwind and Swift. Components built on the
   tokens, so your designs change tokens and components, not pages.
@@ -81,7 +87,7 @@ Replace or fix for a public product:
    avatar only), parental consent at sign-up, privacy policy + terms,
    in-app account deletion and data export, accessibility (WCAG AA),
    privacy-friendly analytics, support contact, marketing site.
-7. **Billing** — plans, paywall, Stripe + StoreKit via RevenueCat.
+7. **Billing** — plans, paywall, Dodo (web) + App Store subscriptions (iOS).
 8. **Migration + launch** — move existing families (yours) over with a
    tested script, private beta (TestFlight + invites), cutover.
 
@@ -89,6 +95,7 @@ Replace or fix for a public product:
 
 - Your designs (phase 3 onward).
 - Creating accounts when we get there: a staging Supabase project, Sentry,
-  later RevenueCat / Stripe / App Store subscriptions.
+  a Dodo product for Pointy Points, App Store subscriptions
+  (under Form and Function's Apple developer account).
 - Legal text: privacy policy and terms (I can draft; a lawyer should review
   for COPPA).
