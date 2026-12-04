@@ -91,6 +91,24 @@ Replace or fix for a public product:
 8. **Migration + launch** — move existing families (yours) over with a
    tested script, private beta (TestFlight + invites), cutover.
 
+## Built so far
+
+- **Phase 0–1** — CI (typecheck, lint, unit + database tests, build), Sentry,
+  env checks; the new schema with row-level security on staging.
+- **Phase 2** — database functions for every rule that changes points;
+  domain code in `src/server/domain` (tested); `/api/v1` in
+  `src/server/api` — one file per area in `endpoints/`, each endpoint
+  defined once with zod (who may call it, input, output). The spec is
+  generated from them: `/api/v1/openapi.json`, checked in as
+  `docs/api/openapi.json` (`npm run api:spec`; a test fails if it's stale).
+  `npm run db:types` regenerates the database types after a migration.
+- **The admin key** is used in one place so far: granting streak rewards
+  (`src/server/services/streaks.ts`), so a family can't award its own.
+  Later: billing webhooks, cron jobs, account deletion. Nothing else.
+- **Still to do in the API:** rate limits (PINs are already locked after 5
+  tries in the database; request limits come with Upstash in phase 6),
+  push subscriptions, account deletion/export (phase 6), billing (phase 7).
+
 ## Needs you
 
 - Your designs (phase 3 onward).
