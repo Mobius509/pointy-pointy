@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arcadeMode, brokeRecently, nextReward, rewardSteps, streakRun, streakWeek } from "./streak-math";
+import { arcadeMode, brokeRecently, nextReward, rewardSteps, streakRun, streakWeek } from "./streaks";
 
 // task id → the days it was done
 const done = (entries: Record<string, string[]>) =>
@@ -88,5 +88,14 @@ describe("brokeRecently", () => {
   it("is true when a run ended in the last few days", () => {
     expect(brokeRecently(["a"], done({ a: ["2026-11-29"] }), TODAY)).toBe(true);
     expect(brokeRecently(["a"], done({ a: ["2026-11-20"] }), TODAY)).toBe(false);
+  });
+});
+
+describe("rewardsToGrant", () => {
+  it("lists reward days not granted yet", async () => {
+    const { rewardsToGrant } = await import("./streaks");
+    const run = streakRun(["a"], done({ a: ["2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", TODAY] }), TODAY);
+    expect(rewardsToGrant(run, 3, [])).toEqual(["2026-11-29", TODAY]);
+    expect(rewardsToGrant(run, 3, ["2026-11-29"])).toEqual([TODAY]);
   });
 });
