@@ -22,8 +22,8 @@ export const PLANS: Record<PlanId, PlanFeatures> = {
     allGames: false,
     allCelebrations: false,
     streakRewards: false,
-    reminders: false,
-    themes: false,
+    reminders: true,
+    themes: true,
   },
   plus: {
     maxKids: 8,
