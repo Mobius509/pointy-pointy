@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLANS, canAddGoal, canAddKid, canPlay, effectivePlan, featuresFor } from "./plans";
+import { PLANS, canAddGoal, canAddKid, canAddMilestones, canPlay, effectivePlan, featuresFor } from "./plans";
 
 const now = new Date("2026-12-04T12:00:00Z");
 const later = "2027-01-04T12:00:00Z";
@@ -34,6 +34,8 @@ describe("limits", () => {
     expect(canAddKid(PLANS.plus, 7)).toEqual({ ok: true });
     expect(canAddGoal(PLANS.free, 1)).toMatchObject({ ok: false, reason: "Your plan includes one goal at a time." });
     expect(canAddGoal(PLANS.plus, 1)).toEqual({ ok: true });
+    expect(canAddMilestones(PLANS.free)).toMatchObject({ ok: false, reason: "Milestones are part of Plus." });
+    expect(canAddMilestones(PLANS.plus)).toEqual({ ok: true });
   });
   it("free plays the starter games; Plus plays them all", () => {
     expect(canPlay(PLANS.free, "worm")).toBe(true);

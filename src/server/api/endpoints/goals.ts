@@ -2,7 +2,7 @@ import { z } from "zod";
 import { endpoint } from "../endpoint";
 import { ApiError, compact, must } from "../errors";
 import { Goal, Id, Milestone, Ok, ok, toMilestone } from "../models";
-import { canAddGoal } from "@/server/domain/plans";
+import { canAddGoal, canAddMilestones } from "@/server/domain/plans";
 import { goalView } from "@/server/domain/goals";
 import { kidHousehold, planOf, upgrade } from "@/server/services/family";
 import type { Db } from "@/server/db/client";
@@ -85,6 +85,7 @@ export const addGoal = endpoint({
       db.from("goals").select("id", { count: "exact", head: true }).eq("kid_id", params.kidId).eq("status", "active"),
     ]);
     upgrade(canAddGoal(plan.features, active.count ?? 0));
+    if (body.milestones.length) upgrade(canAddMilestones(plan.features));
     const goal = must(
       await db
         .from("goals")
@@ -147,7 +148,7 @@ export const addMilestone = endpoint({
   method: "POST",
   path: "/goals/{goalId}/milestones",
   tag: "Goals",
-  summary: "Add a milestone on the way to a goal",
+  summary: "Add a milestone on the way to a goal (Plus)",
   access: "account",
   status: 201,
   params: z.object({ goalId: Id }),
@@ -155,6 +156,7 @@ export const addMilestone = endpoint({
   response: Milestone,
   async handler({ db, params, body }) {
     const goal = must(await db.from("goals").select("household_id").eq("id", params.goalId).maybeSingle());
+    upgrade(canAddMilestones((await planOf(db, goal.household_id)).features));
     return toMilestone(
       must(
         await db

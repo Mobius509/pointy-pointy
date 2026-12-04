@@ -202,6 +202,7 @@ export const Plan = z
     features: z.object({
       maxKids: z.number().int(),
       maxActiveGoalsPerKid: z.number().int(),
+      milestones: z.boolean(),
       allGames: z.boolean(),
       allCelebrations: z.boolean(),
       streakRewards: z.boolean(),

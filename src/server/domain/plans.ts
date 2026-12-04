@@ -8,6 +8,7 @@ export type PlanId = "free" | "plus";
 export type PlanFeatures = {
   maxKids: number;
   maxActiveGoalsPerKid: number;
+  milestones: boolean; // stops on the way to a goal
   allGames: boolean; // false: the starter games only
   allCelebrations: boolean; // false: the starter celebrations only
   streakRewards: boolean; // bonus points + arcade tickets for streaks
@@ -19,6 +20,7 @@ export const PLANS: Record<PlanId, PlanFeatures> = {
   free: {
     maxKids: 1,
     maxActiveGoalsPerKid: 1,
+    milestones: false,
     allGames: false,
     allCelebrations: false,
     streakRewards: false,
@@ -28,6 +30,7 @@ export const PLANS: Record<PlanId, PlanFeatures> = {
   plus: {
     maxKids: 8,
     maxActiveGoalsPerKid: 5,
+    milestones: true,
     allGames: true,
     allCelebrations: true,
     streakRewards: true,
@@ -95,4 +98,8 @@ export function canAddGoal(features: PlanFeatures, activeGoalsForKid: number): L
 
 export function canPlay(features: PlanFeatures, game: string): boolean {
   return features.allGames || (STARTER_GAMES as readonly string[]).includes(game);
+}
+
+export function canAddMilestones(features: PlanFeatures): LimitCheck {
+  return features.milestones ? { ok: true } : { ok: false, reason: "Milestones are part of Plus.", upgrade: true };
 }
