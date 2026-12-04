@@ -20,10 +20,9 @@ export function AvatarPicker({
   name?: string;
   defaultValue?: string | null;
   onChange?: (avatar: AvatarId) => void;
-  // When true, the scroll container extends past the parent's p-6/p-8
-  // padding so partial tiles bleed off the parent card's edge. Used in
-  // the kid settings modal. Default off so the picker stays self-contained
-  // in normal form layouts.
+  // When true, the picker reaches out over its card's 24px padding so the
+  // tiles run to the card's edges (kid settings). Default off so the picker
+  // stays self-contained in normal form layouts.
   bleed?: boolean;
 }) {
   const [selected, setSelected] = useState<AvatarId>(avatarId(defaultValue));
@@ -46,33 +45,42 @@ export function AvatarPicker({
     onChange?.(id);
   };
 
+  // The edges fade where there's more to see: on the right while there's
+  // more to scroll to, and on the left once it's been scrolled.
+  const [fade, setFade] = useState({ left: false, right: true });
+  const updateFade = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setFade({ left: el.scrollLeft > 2, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 });
+  };
+  useEffect(() => {
+    updateFade();
+    window.addEventListener("resize", updateFade);
+    return () => window.removeEventListener("resize", updateFade);
+  }, []);
+  const FADE = 40; // px
+  const mask = `linear-gradient(to right, ${fade.left ? "transparent" : "#000"} 0, #000 ${FADE}px, #000 calc(100% - ${FADE}px), ${
+    fade.right ? "transparent" : "#000"
+  } 100%)`;
+
   // `min-w-0` + `max-w-full` on the outer wrapper are critical: without
   // them CSS grid/flex parents would let the picker's intrinsic content
   // width (~5500px of tiles) drive their own size, blowing out the page
-  // layout horizontally. `overflow-hidden` is a final belt-and-suspenders
-  // clip so even if a wrapper somewhere grows past parent bounds, the
-  // picker can't visibly leak.
+  // layout horizontally. In bleed mode the wrapper itself reaches out over
+  // the card's padding (24px, the kid card's), so the tiles run to the
+  // card's edges and the first one isn't cut off.
   return (
-    <div className="min-w-0 max-w-full overflow-hidden">
+    <div className={`min-w-0 overflow-hidden ${bleed ? "-mx-6" : "max-w-full"}`}>
       <input type="hidden" name={name} value={selected} />
-      {/* In bleed mode the scroll container extends past the parent's
-          p-6/p-8 padding so partial tiles bleed off the card edge.
-          Otherwise the container is fully contained. px-1 in non-bleed
-          mode gives the first/last tile's ring (2px) horizontal room
-          inside the scroll viewport. py-{2,4} gives vertical ring room
-          and bottom scrollbar space (overflow-x:auto implicitly clips
-          the y-axis too once x overflows). */}
+      {/* px gives the first/last tile room (and its ring); pt/pb give the
+          ring and the scrollbar vertical room. */}
       <div
         ref={scrollRef}
-        className={`overflow-x-auto max-w-full ${
-          bleed ? "-mx-6 sm:-mx-8" : ""
-        }`}
+        onScroll={updateFade}
+        className="overflow-x-auto"
+        style={{ WebkitMaskImage: mask, maskImage: mask }}
       >
-        <div
-          className={`flex w-max gap-3 sm:gap-4 pt-2 pb-4 ${
-            bleed ? "px-6 sm:px-8" : "px-1"
-          }`}
-        >
+        <div className={`flex w-max gap-3 sm:gap-4 pt-2 pb-4 ${bleed ? "px-6" : "px-1"}`}>
           {orderedIds.map((id) => {
             const isSelected = id === selected;
             return (
