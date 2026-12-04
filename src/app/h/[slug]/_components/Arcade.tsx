@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { CelebrationScreen, type HighScore } from "@/app/_components/CelebrationScreen";
 import { Dialog } from "@/app/_components/Dialog";
 import { unlockAudio } from "@/app/_components/celebrations";
-import { ARCADE_GAMES, arcadeGameName } from "@/lib/games";
+import { ARCADE_GAMES, arcadeGameArt, arcadeGameName } from "@/lib/games";
 import type { Arcade as ArcadeState } from "@/lib/v2/streaks";
 import { finishArcadeTicketAction, redeemArcadeTicketAction, submitHighScoreAction } from "../_actions/kid-completions";
 
@@ -45,14 +45,12 @@ export function Arcade({
           : `🔥 ${streakDays}-day streak — ${preview ? "they pick" : "you pick"} the game!`;
 
   return (
-    <section className="bg-white rounded-[32px] p-4 sm:p-6 shadow-sm">
+    <section className="kid-card">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-pp-primary-strong font-semibold text-[16px]">🕹️ Arcade</h2>
-        <span className="rounded-full bg-pp-soft px-3 py-1 text-[13px] font-bold text-pp-primary tabular-nums">
-          🎟️ {tickets}
-        </span>
+        <h2 className="kid-title">Arcade tickets</h2>
+        <span className="kid-chip text-[15px] tabular-nums">🎟️ {tickets}</span>
       </div>
-      <p className="mt-1 text-[13px] text-pp-muted">{status}</p>
+      <p className="kid-body mt-1 opacity-80">{status}</p>
 
       {arcade.playing && !preview && (
         <button
@@ -61,7 +59,7 @@ export function Arcade({
             unlockAudio();
             setPlaying(arcade.playing);
           }}
-          className="btn-primary btn-lg mt-4 w-full animate-celebrate-wiggle"
+          className="kid-btn mt-4 w-full py-3.5 animate-celebrate-wiggle"
         >
           {ARCADE_GAMES.find((g) => g.id === arcade.playing!.game)?.icon} Back to {arcadeGameName(arcade.playing.game)}
         </button>
@@ -75,13 +73,13 @@ export function Arcade({
             unlockAudio();
             setSpin(true);
           }}
-          className={`btn-primary btn-lg mt-4 w-full ${canUse ? "animate-celebrate-wiggle" : ""}`}
+          className={`kid-btn mt-4 w-full py-3.5 ${canUse ? "animate-celebrate-wiggle" : ""}`}
         >
           {preview ? `🎟️ ${who} can play ${tickets} surprise game${tickets === 1 ? "" : "s"}` : "🎟️ Use a ticket!"}
         </button>
       )}
 
-      <ul className="mt-4 grid grid-cols-3 gap-3">
+      <ul className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-4">
         {ARCADE_GAMES.map((g) => {
           const best = highScores[g.id];
           const pickable = canUse && mode === "pick";
@@ -94,17 +92,20 @@ export function Arcade({
                   unlockAudio();
                   setConfirm(g.id);
                 }}
-                className={`w-full rounded-2xl p-3 text-center transition ${
-                  pickable ? "bg-pp-tint ring-2 ring-pp-primary active:scale-[0.97]" : "bg-pp-soft"
+                className={`flex h-full w-full flex-col items-center rounded-[24px] px-2 pb-3 pt-3 text-center transition ${
+                  pickable ? "bg-kid-track ring-2 ring-kid-strong active:scale-[0.97]" : "bg-kid-page"
                 }`}
               >
-                <span className={`block text-3xl ${pickable ? "" : "opacity-60"}`} aria-hidden>
-                  {g.icon}
+                <span className={`grid h-14 place-items-center ${pickable ? "" : "opacity-70"}`} aria-hidden>
+                  {arcadeGameArt(g.id) ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={arcadeGameArt(g.id)!} alt="" className="max-h-14 w-auto" />
+                  ) : (
+                    <span className="text-[34px] leading-none">{g.icon}</span>
+                  )}
                 </span>
-                <span className="mt-1 block text-[12px] font-semibold text-pp-primary-strong leading-tight">
-                  {g.name}
-                </span>
-                <span className="mt-0.5 block text-[11px] text-pp-muted tabular-nums">
+                <span className="mt-1.5 block text-[14px] font-medium leading-tight text-kid-text">{g.name}</span>
+                <span className="mt-0.5 block text-[12px] text-kid-text opacity-70 tabular-nums">
                   {best?.score ? `🏆 ${best.score}` : pickable ? "Play!" : " "}
                 </span>
               </button>

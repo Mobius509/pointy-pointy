@@ -14,7 +14,8 @@ export default async function KidArcadePage({ params }: { params: Promise<{ slug
   if (!home) redirect(`/h/${slug}`);
   const highScores = await getHighScores(household.id);
   return (
-    <div className="pt-2">
+    <div className="space-y-2.5 pt-2">
+      <h1 className="px-1 pb-1 text-[28px] font-medium leading-[30px] text-kid-text">Arcade</h1>
       <Arcade
         slug={slug}
         avatarSrc={avatarSrc(home.view.kid.avatar_emoji)}

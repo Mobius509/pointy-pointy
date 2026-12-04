@@ -7,8 +7,8 @@ import { avatarSrc } from "@/lib/avatar";
 import { Arcade } from "../../_components/Arcade";
 import { KidChrome } from "../../_components/KidChrome";
 import { KidStats } from "../../_components/KidStats";
-import { V2DailyChecklist } from "../../_components/V2DailyChecklist";
-import { V2KidProposal } from "../../_components/V2KidProposal";
+import { KidTaskList } from "../../_components/KidTaskList";
+import { KidExtra } from "../../_components/KidExtra";
 
 export const dynamic = "force-dynamic";
 
@@ -72,14 +72,10 @@ export default async function KidViewPreviewPage({
         <div className="mt-4 overflow-hidden rounded-[32px]">
           <KidChrome slug={slug} hue={home.hue} householdName={home.householdName} initials={home.initials} preview>
             <KidStats slug={slug} home={home} preview />
-            <h2 className="mt-8 px-3 text-[22px] font-medium text-kid-text">Tasks</h2>
-            <section className="mt-2 rounded-[32px] bg-white p-3">
-              <div className="rounded-[26px] bg-white p-4">
-                <V2DailyChecklist slug={slug} items={home.view.items} readOnly />
-              </div>
-            </section>
+            <h2 className="mb-3 mt-10 px-1 text-[27px] font-medium leading-[30px] text-kid-text">Tasks</h2>
+            <KidTaskList slug={slug} items={home.view.items} readOnly />
             <div className="mt-2.5">
-              <V2KidProposal slug={slug} pendingProposals={home.view.pendingProposals} readOnly />
+              <KidExtra slug={slug} pendingProposals={home.view.pendingProposals} readOnly />
             </div>
             <div className="mt-6">
               <Arcade

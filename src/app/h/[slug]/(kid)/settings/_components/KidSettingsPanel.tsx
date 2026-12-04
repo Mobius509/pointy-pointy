@@ -185,12 +185,9 @@ export function KidSettingsPanel({
   };
 
   return (
-    <section className="rounded-[32px] bg-white p-6 sm:p-8">
+    <section className="kid-card">
       {/* Avatar */}
-      <h2
-        className="text-pp-primary leading-tight"
-        style={{ fontSize: 21, fontWeight: 500 }}
-      >
+      <h2 className="kid-title">
         Select avatar
       </h2>
 
@@ -211,16 +208,13 @@ export function KidSettingsPanel({
         </div>
       </div>
 
-      <div className="h-px bg-pp-line/70 my-6" />
+      <div className="my-6 h-px bg-kid-track" />
 
       {/* High score initials */}
-      <h2
-        className="text-pp-primary leading-tight"
-        style={{ fontSize: 21, fontWeight: 500 }}
-      >
+      <h2 className="kid-title">
         Your initials
       </h2>
-      <p className="mt-2 text-pp-primary text-[12px] font-medium leading-snug">
+      <p className="kid-body mt-1 opacity-80">
         Shown beside your high scores in the games. Up to 3 letters.
       </p>
       <form
@@ -243,7 +237,7 @@ export function KidSettingsPanel({
         <button
           type="submit"
           disabled={initialsPending || initials === savedInitials}
-          className="rounded-full bg-pp-tint text-pp-primary font-semibold px-5 py-2 text-[14px] transition hover:bg-pp-tint-hover disabled:opacity-50"
+          className="kid-btn-quiet"
         >
           Save
         </button>
@@ -258,16 +252,13 @@ export function KidSettingsPanel({
         </span>
       </form>
 
-      <div className="h-px bg-pp-line/70 my-6" />
+      <div className="my-6 h-px bg-kid-track" />
 
       {/* Notifications */}
-      <h2
-        className="text-pp-primary leading-tight"
-        style={{ fontSize: 21, fontWeight: 500 }}
-      >
+      <h2 className="kid-title">
         Turn On Notifications
       </h2>
-      <p className="mt-2 text-pp-primary text-[12px] font-medium leading-snug">
+      <p className="kid-body mt-1 opacity-80">
         To turn on notifications you need to add Pointy Points to your home
         screen as an app.
       </p>
@@ -335,16 +326,13 @@ export function KidSettingsPanel({
         )}
       </div>
 
-      <div className="h-px bg-pp-line/70 my-6" />
+      <div className="my-6 h-px bg-kid-track" />
 
       {/* Daily reminder */}
-      <h2
-        className="text-pp-primary leading-tight"
-        style={{ fontSize: 21, fontWeight: 500 }}
-      >
+      <h2 className="kid-title">
         Daily Reminder
       </h2>
-      <p className="mt-2 text-pp-primary text-[12px] font-medium leading-snug">
+      <p className="kid-body mt-1 opacity-80">
         Get a nudge to log your points if you still have tasks left. Needs
         notifications turned on.
       </p>

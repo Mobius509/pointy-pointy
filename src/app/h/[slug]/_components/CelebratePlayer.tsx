@@ -48,10 +48,10 @@ export function CelebratePlayer({
 
   if (!approvals.length) {
     return (
-      <section className="mt-10 rounded-[32px] bg-white p-8 text-center">
-        <p className="text-[22px] font-medium text-kid-text">All caught up! 🎉</p>
-        <p className="mt-2 text-kid-text">Nothing new to celebrate right now.</p>
-        <Link href={`/h/${slug}`} onClick={(e) => ((window as unknown as IosBridge).webkit ? (e.preventDefault(), leave()) : null)} className="btn-primary btn-lg mt-6">
+      <section className="kid-card mt-10 text-center">
+        <p className="text-[24px] font-medium leading-[28px] text-kid-text">All caught up! 🎉</p>
+        <p className="kid-body mt-2 opacity-80">Nothing new to celebrate right now.</p>
+        <Link href={`/h/${slug}`} onClick={(e) => ((window as unknown as IosBridge).webkit ? (e.preventDefault(), leave()) : null)} className="kid-btn mt-6 px-8">
           Back home
         </Link>
       </section>

@@ -198,7 +198,7 @@ function TicketCard({ slug, home, preview }: { slug: string; home: KidHome; prev
       </div>
     </>
   );
-  const cls = "kid-ticket block aspect-[370/282.4] w-full bg-kid-panel px-6 pt-[35px]"; // 24 inside the scallops (11)
+  const cls = "kid-ticket block h-[282px] w-full bg-kid-panel px-6 pt-[35px]"; // 24 inside the scallops (11)
   return preview ? (
     <section className={cls}>{inner}</section>
   ) : (

@@ -1,25 +1,21 @@
 import { redirect } from "next/navigation";
-import { V2DailyChecklist } from "../../_components/V2DailyChecklist";
-import { V2KidProposal } from "../../_components/V2KidProposal";
+import { KidExtra } from "../../_components/KidExtra";
+import { KidTaskList } from "../../_components/KidTaskList";
 import { loadKidPage } from "../../_lib/kid-page";
 
 export const dynamic = "force-dynamic";
 
-// The Tasks tab (the big ✓): today's checklist and "did something extra?".
-// Today's pieces in the kid's colors; a full redesign is coming.
+// The Tasks tab (the big ✓): today's tasks, a card each, then "did
+// something extra?".
 export default async function KidTasksPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { home } = await loadKidPage(slug);
   if (!home) redirect(`/h/${slug}`);
   return (
     <div className="space-y-2.5 pt-2">
-      <h1 className="px-3 text-[28px] font-medium text-kid-text">Today&apos;s tasks</h1>
-      <section className="rounded-[32px] bg-white p-3 sm:p-4">
-        <div className="rounded-[26px] bg-white p-4">
-          <V2DailyChecklist slug={slug} items={home.view.items} />
-        </div>
-      </section>
-      <V2KidProposal slug={slug} pendingProposals={home.view.pendingProposals} />
+      <h1 className="px-1 pb-1 text-[28px] font-medium leading-[30px] text-kid-text">Today&apos;s tasks</h1>
+      <KidTaskList slug={slug} items={home.view.items} />
+      <KidExtra slug={slug} pendingProposals={home.view.pendingProposals} />
     </div>
   );
 }

@@ -41,9 +41,9 @@ export function ColorSlider({ slug, initialHue }: { slug: string; initialHue: nu
 
   const track = `linear-gradient(90deg, ${STOPS.map((h) => kidPalette(h).strong).join(", ")})`;
   return (
-    <section className="rounded-[32px] bg-white p-6">
-      <h2 className="text-[20px] font-medium text-kid-text">My color</h2>
-      <p className="mt-1 text-[14px] text-kid-text">Slide to pick your color. Everything changes to match!</p>
+    <section className="kid-card">
+      <h2 className="kid-title">My color</h2>
+      <p className="kid-body mt-1 opacity-80">Slide to pick your color. Everything changes to match!</p>
       <input
         type="range"
         min={0}

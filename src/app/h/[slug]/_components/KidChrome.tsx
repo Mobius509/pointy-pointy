@@ -9,8 +9,8 @@ import { GearIcon } from "./KidIcons";
 
 // The kid app's frame: their color (the palette as CSS variables — see
 // src/lib/kid-palette.ts), the Figtree font, the top bar (settings,
-// initials menu) and the floating tab bar. A phone-width column
-// on every screen size, like the iOS app. `embedded`: inside the iOS app's
+// initials menu) and the floating tab bar. One column, the full width of a
+// phone and at most 600px wide on a bigger screen. `embedded`: inside the iOS app's
 // web view, which draws its own bars. `preview`: a parent's "Kid view"
 // (look, don't touch).
 export function KidChrome({
@@ -38,7 +38,7 @@ export function KidChrome({
           page root the same colors while the kid app is open (not in a
           parent's preview — that would recolor the parent pages). */}
       {!preview && <KidThemeRoot vars={vars} />}
-      <div className={`mx-auto w-full max-w-[440px] px-4 ${embedded || preview ? "pt-3 pb-6" : "pt-4 pb-40"}`}>
+      <div className={`mx-auto w-full max-w-[600px] px-4 ${embedded || preview ? "pt-3 pb-6" : "pt-4 pb-40"}`}>
         {!embedded && (
           <header className="flex items-center justify-end gap-3 pb-2" aria-label={householdName}>
             <div className="relative z-10 flex items-center gap-2 shrink-0">

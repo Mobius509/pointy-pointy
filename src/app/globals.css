@@ -187,11 +187,42 @@ body {
     -webkit-mask: var(--icon) center / contain no-repeat;
     mask: var(--icon) center / contain no-repeat;
   }
-  /* The arcade ticket's scalloped shape (public/ui/TicketShapeUI.svg), in
-     the element's background color. */
+  /* The arcade ticket's scalloped shape (as public/ui/TicketShapeUI.svg),
+     in the element's background color: a row of round bites along the top
+     and bottom edges, at any width (the bites keep their size). */
   .kid-ticket {
-    -webkit-mask: url(/ui/TicketShapeUI.svg) center / 100% 100% no-repeat;
-    mask: url(/ui/TicketShapeUI.svg) center / 100% 100% no-repeat;
+    --bite: 10px;
+    --gap: 27.16px;
+    -webkit-mask:
+      radial-gradient(circle var(--bite) at 50% 0, #0000 98%, #000) top left / var(--gap) 22px repeat-x,
+      radial-gradient(circle var(--bite) at 50% 100%, #0000 98%, #000) bottom left / var(--gap) 22px repeat-x,
+      linear-gradient(#000 0 0) center / 100% calc(100% - 44px) no-repeat;
+    mask:
+      radial-gradient(circle var(--bite) at 50% 0, #0000 98%, #000) top left / var(--gap) 22px repeat-x,
+      radial-gradient(circle var(--bite) at 50% 100%, #0000 98%, #000) bottom left / var(--gap) 22px repeat-x,
+      linear-gradient(#000 0 0) center / 100% calc(100% - 44px) no-repeat;
+  }
+
+  /* The kid app 2.0's pieces (as on the Stats page): a white card, its
+     title, body text, the strong pill button, a quiet pill button, and a
+     small chip. Letter spacing (-2%) and Figtree come from the kid frame. */
+  .kid-card {
+    @apply rounded-[36px] bg-white p-6;
+  }
+  .kid-title {
+    @apply text-[19px] font-medium leading-6 text-kid-text;
+  }
+  .kid-body {
+    @apply text-[15px] leading-[21px] text-kid-text;
+  }
+  .kid-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-kid-strong px-5 py-2.5 text-[16px] font-medium text-white transition active:scale-[0.98] disabled:opacity-50;
+  }
+  .kid-btn-quiet {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-kid-track px-5 py-2.5 text-[16px] font-medium text-kid-text transition active:scale-[0.98] disabled:opacity-50;
+  }
+  .kid-chip {
+    @apply inline-flex items-center rounded-full bg-kid-track px-3 py-1 text-[13px] font-medium text-kid-text;
   }
 }
 
