@@ -10,6 +10,7 @@ const StreakFields = z.object({
   name: z.string().trim().min(1).max(60),
   daysRequired: z.number().int().min(2).max(365).describe("A reward every this many days in a row"),
   bonusPoints: z.number().int().min(0).max(1000),
+  fourInARowPoints: z.number().int().min(0).max(5000).describe("Extra points for 4 rewards in a row"),
   tasksNeeded: z.number().int().min(1).nullable().describe("null: every task in it"),
   skipWeekends: z.boolean(),
   active: z.boolean(),
@@ -21,6 +22,7 @@ const toRow = (b: Partial<z.infer<typeof StreakFields>>) =>
     name: b.name,
     days_required: b.daysRequired,
     bonus_points: b.bonusPoints,
+    four_in_a_row_points: b.fourInARowPoints,
     tasks_needed: b.tasksNeeded,
     skip_weekends: b.skipWeekends,
     active: b.active,
@@ -58,7 +60,7 @@ export const addStreak = endpoint({
   access: "account",
   status: 201,
   params: z.object({ householdId: Id }),
-  body: StreakFields.partial({ bonusPoints: true, tasksNeeded: true, skipWeekends: true, active: true }),
+  body: StreakFields.partial({ bonusPoints: true, fourInARowPoints: true, tasksNeeded: true, skipWeekends: true, active: true }),
   response: Streak,
   async handler({ db, params, body }) {
     const s = must(
@@ -126,6 +128,11 @@ const KidStreak = z
     }),
     week: z.array(z.object({ day: z.string(), state: z.enum(["done", "missed", "today", "upcoming", "rest"]) })),
     nextReward: z.object({ at: z.number().int(), daysToGo: z.number().int() }),
+    fourInARow: z.object({
+      points: z.number().int(),
+      rewardsSoFar: z.number().int().describe("Toward the next bonus, 0–3"),
+      daysToGo: z.number().int(),
+    }),
   })
   .meta({ id: "KidStreak" });
 

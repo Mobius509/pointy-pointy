@@ -3,7 +3,7 @@ import type { Db } from "@/server/db/client";
 import { serviceDb } from "@/server/db/client";
 import { must } from "@/server/api/errors";
 import { addDays, todayInTimezone } from "@/server/domain/time";
-import { arcadeMode, nextReward, rewardsToGrant, streakRun, streakWeek, type StreakRun, type WeekDay } from "@/server/domain/streaks";
+import { arcadeMode, fourInARow, nextReward, rewardsToGrant, streakRun, streakWeek, type StreakRun, type WeekDay } from "@/server/domain/streaks";
 import { planOf } from "./family";
 
 export type KidStreak = {
@@ -15,6 +15,7 @@ export type KidStreak = {
   run: Pick<StreakRun, "length" | "start" | "todayDone" | "restDay" | "todayLeft" | "todayToGo">;
   week: WeekDay[];
   nextReward: { at: number; daysToGo: number };
+  fourInARow: { points: number; rewardsSoFar: number; daysToGo: number };
 };
 
 const LOOKBACK_DAYS = 400;
@@ -48,7 +49,7 @@ export async function kidStreaks(db: Db, householdId: string, kidId: string, tim
   }
 
   const result: KidStreak[] = [];
-  const toGrant: { streakId: string; day: string }[] = [];
+  const toGrant: { streakId: string; day: string; inARow: number }[] = [];
   for (const s of must(streaks)) {
     const taskIds = s.streak_tasks.map((t) => t.task_id);
     const rules = {
@@ -59,7 +60,7 @@ export async function kidStreaks(db: Db, householdId: string, kidId: string, tim
     const run = streakRun(taskIds, doneDays, today, rules);
     if (plan.features.streakRewards) {
       const granted = must(rewards).filter((r) => r.streak_id === s.id).map((r) => r.reached_on);
-      for (const day of rewardsToGrant(run, s.days_required, granted)) toGrant.push({ streakId: s.id, day });
+      for (const g of rewardsToGrant(run, s.days_required, granted)) toGrant.push({ streakId: s.id, ...g });
     }
     result.push({
       streakId: s.id,
@@ -77,6 +78,7 @@ export async function kidStreaks(db: Db, householdId: string, kidId: string, tim
       },
       week: streakWeek(taskIds, doneDays, today, rules),
       nextReward: nextReward(run, s.days_required),
+      fourInARow: { points: s.four_in_a_row_points, ...fourInARow(run, s.days_required) },
     });
   }
 
@@ -84,7 +86,7 @@ export async function kidStreaks(db: Db, householdId: string, kidId: string, tim
   if (toGrant.length) {
     const admin = serviceDb();
     for (const g of toGrant) {
-      must(await admin.rpc("grant_streak_reward", { streak_id: g.streakId, kid_id: kidId, reached_on: g.day }));
+      must(await admin.rpc("grant_streak_reward", { streak_id: g.streakId, kid_id: kidId, reached_on: g.day, in_a_row: g.inARow }));
     }
   }
 

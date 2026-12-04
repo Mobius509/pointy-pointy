@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { arcadeMode, brokeRecently, nextReward, rewardSteps, streakRun, streakWeek } from "./streaks";
+import { addDays } from "./time";
 
 // task id → the days it was done
 const done = (entries: Record<string, string[]>) =>
@@ -95,7 +96,21 @@ describe("rewardsToGrant", () => {
   it("lists reward days not granted yet", async () => {
     const { rewardsToGrant } = await import("./streaks");
     const run = streakRun(["a"], done({ a: ["2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", TODAY] }), TODAY);
-    expect(rewardsToGrant(run, 3, [])).toEqual(["2026-11-29", TODAY]);
-    expect(rewardsToGrant(run, 3, ["2026-11-29"])).toEqual([TODAY]);
+    expect(rewardsToGrant(run, 3, [])).toEqual([
+      { day: "2026-11-29", inARow: 1 },
+      { day: TODAY, inARow: 2 },
+    ]);
+    expect(rewardsToGrant(run, 3, ["2026-11-29"])).toEqual([{ day: TODAY, inARow: 2 }]);
+  });
+});
+
+describe("fourInARow", () => {
+  const days = (n: number) => Array.from({ length: n }, (_, i) => addDays(TODAY, i - n + 1));
+  it("counts rewards toward the 4-in-a-row bonus, then starts again", async () => {
+    const { fourInARow } = await import("./streaks");
+    const at = (n: number) => fourInARow(streakRun(["a"], done({ a: days(n) }), TODAY), 7);
+    expect(at(17)).toEqual({ rewardsSoFar: 2, daysToGo: 11 });
+    expect(at(27)).toEqual({ rewardsSoFar: 3, daysToGo: 1 });
+    expect(at(28)).toEqual({ rewardsSoFar: 0, daysToGo: 28 });
   });
 });

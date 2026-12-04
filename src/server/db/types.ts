@@ -949,6 +949,7 @@ export type Database = {
           bonus_points: number
           created_at: string
           days_required: number
+          four_in_a_row_points: number
           household_id: string
           id: string
           name: string
@@ -962,6 +963,7 @@ export type Database = {
           bonus_points?: number
           created_at?: string
           days_required: number
+          four_in_a_row_points?: number
           household_id: string
           id?: string
           name: string
@@ -974,6 +976,7 @@ export type Database = {
           bonus_points?: number
           created_at?: string
           days_required?: number
+          four_in_a_row_points?: number
           household_id?: string
           id?: string
           name?: string
@@ -1250,7 +1253,12 @@ export type Database = {
         }
       }
       grant_streak_reward: {
-        Args: { kid_id: string; reached_on: string; streak_id: string }
+        Args: {
+          in_a_row?: number
+          kid_id: string
+          reached_on: string
+          streak_id: string
+        }
         Returns: {
           created_at: string
           household_id: string

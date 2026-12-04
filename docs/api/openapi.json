@@ -2334,6 +2334,12 @@
                     "minimum": 0,
                     "maximum": 1000
                   },
+                  "fourInARowPoints": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5000,
+                    "description": "Extra points for 4 rewards in a row"
+                  },
                   "tasksNeeded": {
                     "anyOf": [
                       {
@@ -2444,6 +2450,12 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 1000
+                  },
+                  "fourInARowPoints": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5000,
+                    "description": "Extra points for 4 rewards in a row"
                   },
                   "tasksNeeded": {
                     "anyOf": [
@@ -3207,7 +3219,7 @@
     "/api/v1/kids/{kidId}/play": {
       "post": {
         "operationId": "play",
-        "summary": "Spend a ticket to play a game",
+        "summary": "Spend a ticket to play a game (Plus)",
         "tags": [
           "Arcade"
         ],
@@ -4026,6 +4038,27 @@
               "daysToGo"
             ],
             "additionalProperties": false
+          },
+          "fourInARow": {
+            "type": "object",
+            "properties": {
+              "points": {
+                "type": "integer"
+              },
+              "rewardsSoFar": {
+                "type": "integer",
+                "description": "Toward the next bonus, 0–3"
+              },
+              "daysToGo": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "points",
+              "rewardsSoFar",
+              "daysToGo"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -4036,7 +4069,8 @@
           "skipWeekends",
           "run",
           "week",
-          "nextReward"
+          "nextReward",
+          "fourInARow"
         ],
         "additionalProperties": false
       },
@@ -4246,8 +4280,9 @@
               "milestones": {
                 "type": "boolean"
               },
-              "allGames": {
-                "type": "boolean"
+              "games": {
+                "type": "boolean",
+                "description": "The arcade"
               },
               "allCelebrations": {
                 "type": "boolean"
@@ -4266,7 +4301,7 @@
               "maxKids",
               "maxActiveGoalsPerKid",
               "milestones",
-              "allGames",
+              "games",
               "allCelebrations",
               "streakRewards",
               "reminders",
@@ -4457,6 +4492,10 @@
           "bonusPoints": {
             "type": "integer"
           },
+          "fourInARowPoints": {
+            "type": "integer",
+            "description": "Extra points for 4 rewards in a row"
+          },
           "tasksNeeded": {
             "anyOf": [
               {
@@ -4487,6 +4526,7 @@
           "name",
           "daysRequired",
           "bonusPoints",
+          "fourInARowPoints",
           "tasksNeeded",
           "skipWeekends",
           "active",

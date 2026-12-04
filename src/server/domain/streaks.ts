@@ -68,8 +68,8 @@ export function streakRun(
   };
 }
 
-// Every reward the run has reached: at N, 2N, 3N… counted days. `number` is
-// stored as the arcade ticket's tier (no longer used for anything).
+// Every reward the run has reached: at N, 2N, 3N… counted days. `number`:
+// which reward in a row it is.
 export function rewardSteps(run: StreakRun, daysRequired: number): { number: number; reachedOn: string }[] {
   if (daysRequired < 1) return [];
   const steps = [];
@@ -160,10 +160,28 @@ export function brokeRecently(
 }
 
 // The rewards a run has reached that haven't been granted yet — what the
-// server passes to grant_streak_reward (one per day reached).
-export function rewardsToGrant(run: StreakRun, daysRequired: number, alreadyGranted: Iterable<string>): string[] {
+// server passes to grant_streak_reward (one per day reached), with where
+// each falls in the run (1st, 2nd… in a row; every 4th earns the bonus).
+export function rewardsToGrant(
+  run: StreakRun,
+  daysRequired: number,
+  alreadyGranted: Iterable<string>,
+): { day: string; inARow: number }[] {
   const granted = new Set(alreadyGranted);
   return rewardSteps(run, daysRequired)
-    .map((s) => s.reachedOn)
-    .filter((day) => !granted.has(day));
+    .filter((s) => !granted.has(s.reachedOn))
+    .map((s) => ({ day: s.reachedOn, inARow: s.number }));
+}
+
+// "4 in a row": four rewards without a break (four weeks, for a reward
+// every 7 days) earn the streak's bonus points; then it counts again.
+export const BONUS_EVERY = 4;
+
+export function fourInARow(run: StreakRun, daysRequired: number) {
+  const rewards = daysRequired < 1 ? 0 : Math.floor(run.length / daysRequired);
+  const nextAt = (Math.floor(rewards / BONUS_EVERY) + 1) * BONUS_EVERY; // the reward that brings it
+  return {
+    rewardsSoFar: rewards % BONUS_EVERY, // toward the next bonus (0–3)
+    daysToGo: nextAt * daysRequired - run.length,
+  };
 }

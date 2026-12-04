@@ -37,9 +37,8 @@ describe("limits", () => {
     expect(canAddMilestones(PLANS.free)).toMatchObject({ ok: false, reason: "Milestones are part of Plus." });
     expect(canAddMilestones(PLANS.plus)).toEqual({ ok: true });
   });
-  it("free plays the starter games; Plus plays them all", () => {
-    expect(canPlay(PLANS.free, "worm")).toBe(true);
-    expect(canPlay(PLANS.free, "plinko")).toBe(false);
-    expect(canPlay(featuresFor({ plan: "plus", status: "active", current_period_end: later }, now), "plinko")).toBe(true);
+  it("games are Plus only", () => {
+    expect(canPlay(PLANS.free)).toBe(false);
+    expect(canPlay(featuresFor({ plan: "plus", status: "active", current_period_end: later }, now))).toBe(true);
   });
 });

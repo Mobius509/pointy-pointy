@@ -24,8 +24,8 @@ insert into public.kid_devices (household_id, user_id, platform) values
 insert into public.tasks (id, household_id, name, points, frequency) values
   ('aaaa1111-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'Make bed', 5, 'daily'),
   ('aaaa1111-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', 'Homework', 10, 'daily');
-insert into public.streaks (id, household_id, name, days_required, bonus_points) values
-  ('5555aaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'Mornings', 5, 20);
+insert into public.streaks (id, household_id, name, days_required, bonus_points, four_in_a_row_points) values
+  ('5555aaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'Mornings', 5, 20, 50);
 
 set local role authenticated;
 
@@ -198,11 +198,22 @@ select lives_ok(
 select is((select count(*)::int from public.streak_rewards), 1, 'one reward');
 select is((select count(*)::int from public.arcade_tickets), 1, 'one ticket');
 select is((select sum(amount)::int from public.point_entries where kind = 'streak_reward'), 20, 'the streak''s bonus points, once');
+select lives_ok(
+  $$select public.grant_streak_reward('5555aaaa-0000-0000-0000-000000000001', 'aaaa0000-0000-0000-0000-000000000001', current_date - 5, 3)$$,
+  'a 3rd reward in a row');
+select is((select sum(amount)::int from public.point_entries where kind = 'streak_reward'), 40, '…gets the usual points only');
+select lives_ok(
+  $$select public.grant_streak_reward('5555aaaa-0000-0000-0000-000000000001', 'aaaa0000-0000-0000-0000-000000000001', current_date - 10, 4)$$,
+  'a 4th reward in a row');
+select is((select sum(amount)::int from public.point_entries where kind = 'streak_reward'), 110, '…adds the 4-in-a-row bonus');
+select is((select count(*)::int from public.arcade_tickets), 3, 'the bonus is points only — one ticket per reward');
 
 reset role;
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"d0000000-0000-0000-0000-00000000000d","role":"authenticated","is_anonymous":true}';
 select is((select game from public.use_ticket('aaaa0000-0000-0000-0000-000000000001', 'worm')), 'worm', 'a kid uses a ticket to play');
+select lives_ok($$select public.use_ticket('aaaa0000-0000-0000-0000-000000000001', 'worm')$$, 'a second ticket');
+select lives_ok($$select public.use_ticket('aaaa0000-0000-0000-0000-000000000001', 'worm')$$, 'a third ticket');
 select throws_ok($$select public.use_ticket('aaaa0000-0000-0000-0000-000000000001', 'worm')$$, 'P0002', null, '…and then has none left');
 
 -- ---------------------------------------------------------------------------

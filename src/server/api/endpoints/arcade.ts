@@ -30,7 +30,7 @@ export const play = endpoint({
   method: "POST",
   path: "/kids/{kidId}/play",
   tag: "Arcade",
-  summary: "Spend a ticket to play a game",
+  summary: "Spend a ticket to play a game (Plus)",
   access: "member",
   params: z.object({ kidId: Id }),
   body: z.object({ game: Game }),
@@ -38,7 +38,7 @@ export const play = endpoint({
   async handler({ db, params, body }) {
     const { householdId } = await kidHousehold(db, params.kidId);
     const plan = await planOf(db, householdId);
-    if (!canPlay(plan.features, body.game)) throw new ApiError("upgrade_required", "That game is part of Plus.");
+    if (!canPlay(plan.features)) throw new ApiError("upgrade_required", "The arcade is part of Plus.");
     const t = must(await db.rpc("use_ticket", { kid_id: params.kidId, game: body.game }));
     const { count } = await db
       .from("arcade_tickets")

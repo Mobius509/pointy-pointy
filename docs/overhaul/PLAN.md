@@ -94,6 +94,22 @@ Replace or fix for a public product:
 8. **Migration + launch** — move existing families (yours) over with a
    tested script, private beta (TestFlight + invites), cutover.
 
+## Free vs Plus (decided 2026-12-04, can still change)
+
+| | Free | Plus — $7.99/month |
+|---|---|---|
+| Kids | 1 | up to 8 |
+| Goals at a time | 1 per kid | 5 per kid |
+| Goal milestones | — (paused, kept) | yes |
+| Arcade (mini games) | — | all |
+| Celebrations | starters | all |
+| Streak rewards | streaks tracked, no rewards | points + a ticket each reward; "4 in a row" bonus points |
+| Reminders, colour themes | yes | yes |
+
+"4 in a row": four streak rewards without a break (four weeks, for a
+reward every 7 days) add the streak's bonus points — points only, no
+ticket — then the count starts again. Yearly price: not set yet.
+
 ## Built so far
 
 - **Phase 0–1** — CI (typecheck, lint, unit + database tests, build), Sentry,

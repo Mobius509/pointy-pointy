@@ -1,7 +1,7 @@
 // What each plan includes, and which plan a family is on right now.
 //
-// DRAFT: the free/Plus split below is a starting proposal, not decided.
-// Change the numbers and switches here — everything else asks this file.
+// The free/Plus split (docs/overhaul/PLAN.md). Change the numbers and
+// switches here — everything else asks this file.
 
 export type PlanId = "free" | "plus";
 
@@ -9,7 +9,7 @@ export type PlanFeatures = {
   maxKids: number;
   maxActiveGoalsPerKid: number;
   milestones: boolean; // stops on the way to a goal
-  allGames: boolean; // false: the starter games only
+  games: boolean; // the arcade (mini games)
   allCelebrations: boolean; // false: the starter celebrations only
   streakRewards: boolean; // bonus points + arcade tickets for streaks
   reminders: boolean; // daily "log your points" nudges
@@ -21,7 +21,7 @@ export const PLANS: Record<PlanId, PlanFeatures> = {
     maxKids: 1,
     maxActiveGoalsPerKid: 1,
     milestones: false,
-    allGames: false,
+    games: false,
     allCelebrations: false,
     streakRewards: false,
     reminders: true,
@@ -31,7 +31,7 @@ export const PLANS: Record<PlanId, PlanFeatures> = {
     maxKids: 8,
     maxActiveGoalsPerKid: 5,
     milestones: true,
-    allGames: true,
+    games: true,
     allCelebrations: true,
     streakRewards: true,
     reminders: true,
@@ -39,8 +39,7 @@ export const PLANS: Record<PlanId, PlanFeatures> = {
   },
 };
 
-// The starter games and celebrations on the free plan.
-export const STARTER_GAMES = ["worm", "whack"] as const;
+// The starter celebrations on the free plan.
 export const STARTER_CELEBRATIONS = ["confetti", "fireworks", "avatar-boom"] as const;
 
 // A family's entitlements row (see the entitlements table).
@@ -96,8 +95,9 @@ export function canAddGoal(features: PlanFeatures, activeGoalsForKid: number): L
       };
 }
 
-export function canPlay(features: PlanFeatures, game: string): boolean {
-  return features.allGames || (STARTER_GAMES as readonly string[]).includes(game);
+// The arcade is part of Plus.
+export function canPlay(features: PlanFeatures): boolean {
+  return features.games;
 }
 
 export function canAddMilestones(features: PlanFeatures): LimitCheck {
