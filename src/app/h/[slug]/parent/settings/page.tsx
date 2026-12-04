@@ -11,7 +11,7 @@ import { CoParentManager } from "../_components/CoParentManager";
 import { KidRemindersCard } from "../_components/KidRemindersCard";
 import { KidsAdmin } from "../_components/KidsAdmin";
 import { KidUrlCard } from "../_components/KidUrlCard";
-import { PageTitle, SectionPill } from "../_components/ui";
+import { AccordionCard, PageTitle } from "../_components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -51,104 +51,110 @@ export default async function ParentSettingsPage({
     ]),
   );
 
+  const remindersOn = [...reminderByKid.values()].filter(Boolean).length;
+
   return (
-    <div className="space-y-6 text-[14px]">
+    <div className="space-y-8">
       <PageTitle>Settings</PageTitle>
 
-      <KidUrlCard slug={slug} />
+      {/* A card each, closed — open the one you need. */}
+      <div className="space-y-2.5">
+        <AccordionCard title="Kids" summary={kids.map((k) => k.name).join(", ") || "Add your first kid"} defaultOpen={kids.length === 0}>
+          <KidsAdmin slug={slug} kids={kids} initials={await getKidInitials(household.id)} />
+        </AccordionCard>
 
-      <section className="card">
-        <SectionPill>Notifications</SectionPill>
-        <p className="text-pp-muted mt-2">
-          Get notified on this device when a kid finishes a task or asks for
-          bonus points. On iPhone, add Pointy Points to your home screen first.
-        </p>
-        <div className="mt-4">
-          <PushToggle slug={slug} role="parent" label="Turn on notifications" />
-        </div>
-      </section>
+        <AccordionCard title="Kid sign-in link" summary="For their phone's home screen">
+          <KidUrlCard slug={slug} />
+        </AccordionCard>
 
-      <KidRemindersCard
-        slug={slug}
-        kids={kids.map((k) => ({
-          id: k.id,
-          name: k.name,
-          avatar_emoji: k.avatar_emoji,
-          reminderTime: reminderByKid.get(k.id) ?? null,
-        }))}
-      />
+        <AccordionCard title="Notifications" summary="When a kid finishes a task">
+          <p className="kid-body opacity-70">
+            Get notified on this device when a kid finishes a task or asks for bonus points. On iPhone, add Pointy
+            Points to your home screen first.
+          </p>
+          <div className="mt-4">
+            <PushToggle slug={slug} role="parent" label="Turn on notifications" />
+          </div>
+        </AccordionCard>
 
-      <CelebrationGallery
-        slug={slug}
-        kids={await Promise.all(
-          kids.map(async (k) => {
-            const goal = await getActiveGoalForKid(household.id, k.id);
-            const progress = goal ? await getKidGoalProgress(household.id, k.id, goal) : 0;
-            const milestones = goal ? await getMilestonesForGoal(household.id, goal.id) : [];
-            const reached = milestones.filter((m) => m.points <= progress).sort((a, b) => b.points - a.points);
-            return {
-              id: k.id,
-              name: k.name,
-              avatar_emoji: k.avatar_emoji,
-              nextUp: nextUpFor(progress, milestones, goal && { name: goal.name, targetPoints: goal.target_points }),
-              lastMilestone: reached[0]?.name ?? null,
-            };
-          }),
+        {kids.length > 0 && (
+          <AccordionCard title="Reminders" summary={remindersOn ? `${remindersOn} on` : "Off"}>
+            <KidRemindersCard
+              slug={slug}
+              kids={kids.map((k) => ({
+                id: k.id,
+                name: k.name,
+                avatar_emoji: k.avatar_emoji,
+                reminderTime: reminderByKid.get(k.id) ?? null,
+              }))}
+            />
+          </AccordionCard>
         )}
-        highScores={await getHighScores(household.id)}
-        parentsPlay={await getParentsPlay(household.id)}
-        scoreName={me ? await getParentScoreName(household.id, me.id, me.email) : ""}
-      />
 
-      <KidsAdmin slug={slug} kids={kids} initials={await getKidInitials(household.id)} />
+        <AccordionCard title="Celebrations & games" summary="Preview them, high scores">
+          <CelebrationGallery
+            slug={slug}
+            kids={await Promise.all(
+              kids.map(async (k) => {
+                const goal = await getActiveGoalForKid(household.id, k.id);
+                const progress = goal ? await getKidGoalProgress(household.id, k.id, goal) : 0;
+                const milestones = goal ? await getMilestonesForGoal(household.id, goal.id) : [];
+                const reached = milestones.filter((m) => m.points <= progress).sort((a, b) => b.points - a.points);
+                return {
+                  id: k.id,
+                  name: k.name,
+                  avatar_emoji: k.avatar_emoji,
+                  nextUp: nextUpFor(progress, milestones, goal && { name: goal.name, targetPoints: goal.target_points }),
+                  lastMilestone: reached[0]?.name ?? null,
+                };
+              }),
+            )}
+            highScores={await getHighScores(household.id)}
+            parentsPlay={await getParentsPlay(household.id)}
+            scoreName={me ? await getParentScoreName(household.id, me.id, me.email) : ""}
+          />
+        </AccordionCard>
 
-      <CoParentManager slug={slug} members={members} invites={invites} />
+        <AccordionCard title="Co-parents" summary={`${members.length} parent${members.length === 1 ? "" : "s"}`}>
+          <CoParentManager slug={slug} members={members} invites={invites} />
+        </AccordionCard>
 
-      <section className="card">
-        <SectionPill>Family settings</SectionPill>
-        <p className="text-pp-muted mt-2">
-          The daily checklist resets at midnight in this timezone.
-        </p>
-        <form
-          action={updateHouseholdSettingsAction}
-          className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
-        >
-          <input type="hidden" name="slug" value={slug} />
-          <div>
-            <label className="label" htmlFor="settings-name">
-              Family name
-            </label>
-            <input
-              id="settings-name"
-              name="name"
-              defaultValue={household.name}
-              maxLength={80}
-              className="input"
-            />
-          </div>
-          <div>
-            <label className="label" htmlFor="settings-tz">
-              Timezone (IANA)
-            </label>
-            <input
-              id="settings-tz"
-              name="timezone"
-              defaultValue={household.timezone}
-              required
-              list="settings-tz-options"
-              className="input"
-            />
-            <datalist id="settings-tz-options">
-              {COMMON_TIMEZONES.map((tz) => (
-                <option key={tz} value={tz} />
-              ))}
-            </datalist>
-          </div>
-          <button type="submit" className="btn-soft">
-            Save
-          </button>
-        </form>
-      </section>
+        <AccordionCard title="Family" summary={household.name}>
+          <p className="kid-body opacity-70">The daily checklist resets at midnight in this timezone.</p>
+          <form action={updateHouseholdSettingsAction} className="mt-4 grid gap-3">
+            <input type="hidden" name="slug" value={slug} />
+            <div>
+              <label className="label" htmlFor="settings-name">
+                Family name
+              </label>
+              <input id="settings-name" name="name" defaultValue={household.name} maxLength={80} className="input" />
+            </div>
+            <div>
+              <label className="label" htmlFor="settings-tz">
+                Timezone
+              </label>
+              <input
+                id="settings-tz"
+                name="timezone"
+                defaultValue={household.timezone}
+                required
+                list="settings-tz-options"
+                className="input"
+              />
+              <datalist id="settings-tz-options">
+                {COMMON_TIMEZONES.map((tz) => (
+                  <option key={tz} value={tz} />
+                ))}
+              </datalist>
+            </div>
+            <div>
+              <button type="submit" className="kid-btn">
+                Save
+              </button>
+            </div>
+          </form>
+        </AccordionCard>
+      </div>
     </div>
   );
 }

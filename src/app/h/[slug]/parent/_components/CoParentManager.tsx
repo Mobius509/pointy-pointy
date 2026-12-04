@@ -52,16 +52,13 @@ export function CoParentManager({
   const generatedUrl = generated ? inviteUrl(generated) : null;
 
   return (
-    <section className="card">
-      <span className="inline-block rounded-full bg-pp-soft text-pp-primary-strong px-4 py-1 text-[14px] font-semibold">
-        Co-parents
-      </span>
-      <p className="text-pp-muted mt-2">
+    <section>
+      <p className="kid-body opacity-70">
         Anyone who joins via your invite link can manage the family with you.
       </p>
 
       {members.length > 0 && (
-        <ul className="mt-3 divide-y divide-pp-soft">
+        <ul className="mt-3 divide-y divide-kid-track">
           {members.map((m) => (
             <li
               key={m.user_id}
@@ -126,7 +123,7 @@ export function CoParentManager({
 
       {invites.length > 0 && (
         <div className="mt-4">
-          <h3 className="text-[12px] font-semibold text-pp-muted uppercase tracking-wide">
+          <h3 className="text-[14px] font-medium text-kid-text opacity-70">
             Pending invites
           </h3>
           <ul className="mt-2 space-y-2">

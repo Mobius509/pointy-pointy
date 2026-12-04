@@ -29,7 +29,7 @@ export function CountStreakDay({ slug, kidId, streak }: { slug: string; kidId: s
       const res = await countStreakDayAction(slug, kidId, streak.id, day, counted);
       if (!res.ok) setError(res.error);
     });
-  const pill = "rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition disabled:opacity-50";
+  const pill = "rounded-full px-3 py-1.5 text-[13px] font-medium transition disabled:opacity-50";
   const label = (day: string) => dayLabel(day, streak.today);
   return (
     <>
@@ -38,7 +38,7 @@ export function CountStreakDay({ slug, kidId, streak }: { slug: string; kidId: s
           type="button"
           disabled={pending}
           onClick={() => act(streak.missedDay!, true)}
-          className={`${pill} bg-pp-tint text-pp-primary hover:bg-pp-tint-hover`}
+          className={`${pill} bg-kid-track text-kid-text hover:bg-kid-panel-soft`}
           title={`Count ${label(streak.missedDay)} for ${streak.name} even though not enough tasks were done`}
         >
           ✓ Count {label(streak.missedDay)}
@@ -49,7 +49,7 @@ export function CountStreakDay({ slug, kidId, streak }: { slug: string; kidId: s
           type="button"
           disabled={pending}
           onClick={() => act(streak.today, true)}
-          className={`${pill} bg-pp-tint text-pp-primary hover:bg-pp-tint-hover`}
+          className={`${pill} bg-kid-track text-kid-text hover:bg-kid-panel-soft`}
           title={`Count today for ${streak.name} even though not enough tasks were done`}
         >
           ✓ Count today
@@ -66,7 +66,7 @@ export function CountStreakDay({ slug, kidId, streak }: { slug: string; kidId: s
           {label(streak.lastExcused)} counted ✓ · undo
         </button>
       )}
-      {error && <span className="text-[11px] text-rose-600">{error}</span>}
+      {error && <span className="text-[13px] text-rose-600">{error}</span>}
     </>
   );
 }

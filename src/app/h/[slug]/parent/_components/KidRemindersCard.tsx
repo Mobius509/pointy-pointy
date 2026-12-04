@@ -8,7 +8,6 @@ import {
   sendTestReminderAction,
   setKidReminderByParentAction,
 } from "../_actions/reminders";
-import { SectionPill } from "./ui";
 
 type Kid = {
   id: string;
@@ -23,13 +22,12 @@ export function KidRemindersCard({ slug, kids }: { slug: string; kids: Kid[] }) 
   if (kids.length === 0) return null;
 
   return (
-    <section className="card">
-      <SectionPill>Reminders</SectionPill>
-      <p className="text-pp-muted mt-2">
+    <section>
+      <p className="kid-body opacity-70">
         Send a daily nudge to log points — only if there are still tasks left
         that day. Your kid needs notifications turned on in their Settings.
       </p>
-      <ul className="mt-4 divide-y divide-pp-soft">
+      <ul className="mt-4 divide-y divide-kid-track">
         {kids.map((kid) => (
           <KidReminderRow key={kid.id} slug={slug} kid={kid} />
         ))}
@@ -79,7 +77,7 @@ function KidReminderRow({ slug, kid }: { slug: string; kid: Kid }) {
   return (
     <li className="flex flex-wrap items-center gap-3 py-3">
       <img src={avatarSrc(kid.avatar_emoji)} alt="" aria-hidden className="size-9 object-contain" />
-      <span className="font-semibold text-pp-primary-strong min-w-[5rem]">{kid.name}</span>
+      <span className="kid-body min-w-[5rem] font-medium">{kid.name}</span>
 
       <select
         aria-label={`Reminder time for ${kid.name}`}

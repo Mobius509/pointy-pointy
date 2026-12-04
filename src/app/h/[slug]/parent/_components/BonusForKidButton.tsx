@@ -37,11 +37,10 @@ export function BonusForKidButton({
           setError(null);
           setOpen(true);
         }}
-        className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white border border-pp-line text-pp-primary font-semibold py-2 px-3 shadow-sm shadow-pp-primary/10 transition hover:bg-pp-hover active:scale-[0.99]"
-        style={{ width: 113, fontSize: 11 }}
+        className="kid-btn-quiet w-full"
       >
         <span aria-hidden>⭐</span>
-        Award Bonus
+        Award a bonus
       </button>
 
       {open && (
@@ -52,12 +51,12 @@ export function BonusForKidButton({
           }}
         >
           <div
-            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-xl ring-1 ring-pp-line p-6"
+            className="w-full bg-white p-6 shadow-xl rounded-t-[36px] sm:max-w-md sm:rounded-[36px]"
             role="dialog"
             aria-modal="true"
           >
             <div className="flex items-start justify-between mb-3">
-              <h2 className="text-xl font-medium text-pp-primary">
+              <h2 className="text-[22px] font-medium leading-[26px] text-kid-text">
                 Award {kid.name} a bonus
               </h2>
               <button

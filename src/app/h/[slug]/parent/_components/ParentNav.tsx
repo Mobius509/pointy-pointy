@@ -44,7 +44,7 @@ export function ParentNav({
 
   if (variant === "desktop") {
     return (
-      <nav className="inline-flex items-center gap-1 bg-white/70 backdrop-blur rounded-full px-2 py-1.5 text-sm">
+      <nav className="inline-flex items-center gap-1 rounded-full bg-kid-chip/60 p-1 text-[15px]">
         {TABS.map((t) => {
           const href = `${base}${t.path}`;
           const active = isActive(href, t.path);
@@ -52,10 +52,8 @@ export function ParentNav({
             <Link
               key={t.label}
               href={href}
-              className={`px-4 sm:px-6 py-2 rounded-full font-semibold transition ${
-                active
-                  ? "text-pp-primary underline underline-offset-4"
-                  : "text-pp-primary-strong/70 hover:text-pp-primary-strong hover:bg-white/40"
+              className={`rounded-full px-4 py-2 font-medium transition ${
+                active ? "bg-white text-kid-text" : "text-kid-text/70 hover:bg-white/50 hover:text-kid-text"
               }`}
             >
               {t.label}
@@ -66,7 +64,7 @@ export function ParentNav({
           <a
             href={devHref}
             title="Dev only — not on the live site"
-            className="ml-1 rounded-full bg-slate-900/85 px-4 py-2 font-semibold text-white hover:bg-slate-900"
+            className="ml-1 rounded-full bg-kid-nav px-4 py-2 font-medium text-white"
           >
             🛠 Kid app 2.0
           </a>
@@ -128,7 +126,7 @@ function MobileHamburger({
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center justify-center size-10 rounded-full text-pp-primary hover:bg-white/40 transition"
+        className="inline-flex size-11 items-center justify-center rounded-full bg-kid-chip text-kid-text transition"
       >
         <svg
           aria-hidden
@@ -157,7 +155,7 @@ function MobileHamburger({
       {open && (
         <nav
           role="menu"
-          className="absolute right-0 mt-2 min-w-[200px] rounded-2xl bg-white shadow-lg ring-1 ring-pp-line p-1 z-50"
+          className="absolute right-0 z-50 mt-2 min-w-[220px] rounded-[28px] bg-white p-2 shadow-xl shadow-kid-text/10"
         >
           {TABS.map((t) => {
             const href = `${base}${t.path}`;
@@ -167,10 +165,8 @@ function MobileHamburger({
                 key={t.label}
                 href={href}
                 role="menuitem"
-                className={`block px-4 py-2 rounded-xl text-sm font-semibold ${
-                  active
-                    ? "bg-pp-tint text-pp-primary"
-                    : "text-pp-primary hover:bg-pp-hover"
+                className={`block rounded-full px-4 py-2.5 text-[16px] font-medium text-kid-text ${
+                  active ? "bg-kid-track" : "hover:bg-kid-track/60"
                 }`}
               >
                 {t.label}
@@ -183,19 +179,19 @@ function MobileHamburger({
               href={devHref}
               role="menuitem"
               title="Dev only — not on the live site"
-              className="mt-1 block rounded-xl bg-slate-900/85 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900"
+              className="mt-1 block rounded-full bg-kid-nav px-4 py-2.5 text-[16px] font-medium text-white"
             >
               🛠 Kid app 2.0
             </a>
           )}
 
-          <div className="my-1 border-t border-pp-soft" />
+          <div className="mx-3 my-1 border-t border-kid-track" />
 
           <form action={signOutAction}>
             <button
               type="submit"
               role="menuitem"
-              className="w-full text-left px-4 py-2 rounded-xl text-sm font-semibold text-pp-primary hover:bg-pp-hover"
+              className="w-full rounded-full px-4 py-2.5 text-left text-[16px] font-medium text-kid-text hover:bg-kid-track/60"
             >
               Sign Out
             </button>

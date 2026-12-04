@@ -48,7 +48,7 @@ export default async function ParentAdminLayout({
           <form action={signOutAction} className="hidden sm:block">
             <button
               type="submit"
-              className="text-sm font-semibold text-pp-primary-strong underline underline-offset-4 hover:text-pp-primary-strong"
+              className="kid-btn-quiet bg-kid-chip"
             >
               Sign Out
             </button>
@@ -57,8 +57,8 @@ export default async function ParentAdminLayout({
       </header>
 
       <main className="flex-1 px-4 sm:px-6 pb-10">
-        {/* White cards straight on the page, like the kid app. */}
-        <div className="mx-auto w-full max-w-5xl">{children}</div>
+        {/* White cards straight on the page, as wide as the kid app. */}
+        <div className="mx-auto w-full max-w-[600px]">{children}</div>
       </main>
     </div>
   );

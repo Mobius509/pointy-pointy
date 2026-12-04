@@ -71,20 +71,20 @@ export function ApprovedRowMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         disabled={pending}
-        className="size-7 grid place-items-center rounded-full text-pp-primary/50 hover:bg-pp-soft hover:text-pp-primary/90 disabled:opacity-50"
+        className="grid size-8 place-items-center rounded-full text-kid-text/60 hover:bg-kid-track hover:text-kid-text disabled:opacity-50"
       >
         ⋯
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-1 z-20 min-w-[10rem] rounded-xl bg-white ring-1 ring-pp-line shadow-md p-1"
+          className="absolute right-0 top-full z-20 mt-1 min-w-[10rem] rounded-[20px] bg-white p-1.5 shadow-xl shadow-kid-text/10"
         >
           <button
             type="button"
             role="menuitem"
             onClick={onRemove}
-            className="w-full text-left text-sm rounded-lg px-3 py-2 text-rose-600 hover:bg-rose-50"
+            className="w-full rounded-full px-3 py-2 text-left text-[15px] font-medium text-rose-600 hover:bg-rose-50"
           >
             Remove
           </button>

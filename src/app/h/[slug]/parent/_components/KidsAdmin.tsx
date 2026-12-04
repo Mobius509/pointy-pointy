@@ -7,7 +7,6 @@ import {
   resetKidPinAction,
   updateKidAction,
 } from "../_actions/kids";
-import { SectionPill } from "./ui";
 import { AvatarPicker } from "../../_components/AvatarPicker";
 
 // Settings sub-card for managing kids (create / edit / reset PIN / delete).
@@ -24,19 +23,18 @@ export function KidsAdmin({
   initials: Record<string, string>;
 }) {
   return (
-    <div className="space-y-6">
-      <section className="card">
-        <SectionPill>Your kids</SectionPill>
+    <div className="space-y-4">
+      <section>
         {kids.length === 0 ? (
-          <p className="mt-4 text-pp-primary/70 italic">
+          <p className="kid-body opacity-70">
             No kids yet — add one below to get started.
           </p>
         ) : (
-          <ul className="mt-4 space-y-3">
+          <ul className="divide-y divide-kid-track">
             {kids.map((k) => (
               <li
                 key={k.id}
-                className="rounded-2xl ring-1 ring-pp-line/70 bg-pp-hover p-4 min-w-0"
+                className="min-w-0 py-4 first:pt-0"
               >
                 <form
                   action={updateKidAction}
@@ -80,17 +78,17 @@ export function KidsAdmin({
                   </div>
                   <div className="min-w-0">
                     <label className="label">Avatar</label>
-                    <AvatarPicker defaultValue={k.avatar_emoji} />
+                    <AvatarPicker defaultValue={k.avatar_emoji} bleed />
                   </div>
                   <div>
-                    <button type="submit" className="btn-secondary">
+                    <button type="submit" className="kid-btn">
                       Save
                     </button>
                   </div>
                 </form>
 
                 <details className="mt-3">
-                  <summary className="text-pp-primary font-semibold cursor-pointer">
+                  <summary className="kid-body cursor-pointer font-medium">
                     Reset PIN
                   </summary>
                   <form
@@ -125,7 +123,7 @@ export function KidsAdmin({
                         className="input"
                       />
                     </div>
-                    <button type="submit" className="btn-secondary">
+                    <button type="submit" className="kid-btn">
                       Reset
                     </button>
                   </form>
@@ -136,7 +134,7 @@ export function KidsAdmin({
                   <input type="hidden" name="id" value={k.id} />
                   <button
                     type="submit"
-                    className="text-xs text-rose-600 hover:underline"
+                    className="text-[14px] font-medium text-rose-600 underline underline-offset-4"
                   >
                     Delete kid (also removes their history)
                   </button>
@@ -147,26 +145,12 @@ export function KidsAdmin({
         )}
       </section>
 
-      <section className="card">
+      <section className="border-t border-kid-track pt-4">
         <details className="group">
-          <summary className="flex items-center justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-            <SectionPill>Add a kid</SectionPill>
-            <svg
-              aria-hidden
-              viewBox="0 0 16 16"
-              fill="none"
-              className="size-4 text-pp-primary transition-transform group-open:rotate-180 flex-shrink-0"
-            >
-              <path
-                d="M4 6L8 10L12 6"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+          <summary className="kid-btn-quiet cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            + Add a kid
           </summary>
-          <p className="text-pp-muted mt-3">
+          <p className="kid-body mt-4 opacity-70">
             Each kid gets their own PIN to unlock their checklist.
           </p>
           <form
@@ -223,10 +207,10 @@ export function KidsAdmin({
             </div>
             <div className="min-w-0">
               <label className="label">Avatar</label>
-              <AvatarPicker />
+              <AvatarPicker bleed />
             </div>
             <div>
-              <button type="submit" className="btn-soft">
+              <button type="submit" className="kid-btn">
                 Add kid
               </button>
             </div>

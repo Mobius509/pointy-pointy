@@ -9,7 +9,7 @@ export function DeleteStreakButton({ slug, id, name }: { slug: string; id: strin
   const [pending, start] = useTransition();
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="text-xs text-rose-600 hover:underline">
+      <button type="button" onClick={() => setOpen(true)} className="px-2 text-[14px] font-medium text-rose-600 underline underline-offset-4">
         Delete streak
       </button>
       <ConfirmDialog

@@ -26,7 +26,7 @@ export function ApproveAllButton({ slug, kidId, count }: { slug: string; kidId: 
       type="button"
       onClick={approveAll}
       disabled={pending}
-      className="rounded-full bg-pp-primary text-white font-semibold px-4 py-1 text-[12px] transition hover:bg-pp-primary-strong active:scale-[0.99] disabled:opacity-50"
+      className="kid-btn px-4 py-2 text-[14px]"
     >
       {pending ? "Approving…" : `Approve all (${count})`}
     </button>

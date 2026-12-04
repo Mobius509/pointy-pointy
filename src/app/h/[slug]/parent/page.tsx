@@ -29,7 +29,6 @@ export default async function ParentOverviewPage({
     getActiveRecurringTasks(household.id),
     getHouseholdPendingCompletions(household.id),
   ]);
-  const taskById = new Map(tasks.map((t) => [t.id, t]));
 
   // Pre-compute period keys per task — same value for tasks of the same
   // frequency, but cached per task for downstream lookups.
@@ -110,12 +109,12 @@ export default async function ParentOverviewPage({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageTitle>Review</PageTitle>
 
       {kids.length === 0 ? (
-        <section className="rounded-2xl bg-white p-6 text-center shadow-sm">
-          <p className="text-pp-primary/90">
+        <section className="kid-card">
+          <p className="kid-body">
             Get started by adding your first kid in Settings.
           </p>
         </section>
@@ -135,7 +134,6 @@ export default async function ParentOverviewPage({
               key={kid.id}
               slug={slug}
               kid={kid}
-              taskById={taskById}
               pending={pending}
               outstandingByFreq={outstandingByFreq}
               recentApproved={recentApproved}

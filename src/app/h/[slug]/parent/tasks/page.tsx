@@ -11,7 +11,7 @@ import {
 } from "../_actions/tasks";
 import { createStreakAction, updateStreakAction } from "../_actions/streaks";
 import { DeleteStreakButton } from "../_components/DeleteStreakButton";
-import { AccordionCard, PageTitle, SectionTitle } from "../_components/ui";
+import { EditCard, PageTitle } from "../_components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -50,285 +50,183 @@ export default async function ParentTasksPage({
     })),
   );
 
+  const streaksOf = (taskId: string) => streaks.filter((st) => st.taskIds.includes(taskId));
+  const freqSelect = (id: string, value: string) => (
+    <select id={id} name="frequency" defaultValue={value} className="input">
+      {FREQUENCY_OPTIONS.map((f) => (
+        <option key={f} value={f}>
+          {frequencyLabel(f)}
+        </option>
+      ))}
+    </select>
+  );
+
   return (
-    <div className="space-y-6 text-[14px]">
+    <div className="space-y-8">
       <PageTitle>Tasks</PageTitle>
 
-      <AccordionCard title="Tasks" summary={`${tasks.length} task${tasks.length === 1 ? "" : "s"}`} defaultOpen>
-      {/* Add task */}
-      <section className="rounded-2xl ring-1 ring-pp-line/70 p-4">
-        <SectionTitle>Add a task</SectionTitle>
-        <p className="text-pp-muted mt-1">
-          New tasks appear on every kid&apos;s daily checklist.
-        </p>
-        <form
-          action={createTaskAction}
-          className="mt-4 grid gap-3 sm:grid-cols-2"
-        >
-          <input type="hidden" name="slug" value={slug} />
-          <div className="sm:col-span-2">
-            <label className="label" htmlFor="new-name">
-              Name
-            </label>
-            <input
-              id="new-name"
-              name="name"
-              required
-              className="input"
-              placeholder="Make bed"
-            />
+      {/* Tasks: a card each — name and chips; tap to edit. */}
+      <section className="space-y-2.5">
+        <p className="kid-body px-1 opacity-80">Every kid sees these on their Tasks tab.</p>
+        {tasks.length === 0 && (
+          <div className="kid-card">
+            <p className="kid-body opacity-70">No tasks yet — add the first one below.</p>
           </div>
-          <div className="sm:col-span-2">
-            <label className="label" htmlFor="new-desc">
-              Description (optional)
-            </label>
-            <input
-              id="new-desc"
-              name="description"
-              className="input"
-              placeholder="Pillows up, blanket smooth"
-            />
-          </div>
-          <div>
-            <label className="label" htmlFor="new-points">
-              Points
-            </label>
-            <input
-              id="new-points"
-              name="points"
-              type="number"
-              min={0}
-              max={1000}
-              defaultValue={5}
-              required
-              className="input"
-            />
-          </div>
-          <div>
-            <label className="label" htmlFor="new-frequency">
-              How often
-            </label>
-            <select
-              id="new-frequency"
-              name="frequency"
-              defaultValue="daily"
-              className="input"
-            >
-              {FREQUENCY_OPTIONS.map((f) => (
-                <option key={f} value={f}>
-                  {frequencyLabel(f)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="sm:col-span-2">
-            <button type="submit" className="btn-soft">
-              Add task
-            </button>
-          </div>
-        </form>
-      </section>
-
-      {/* Existing tasks */}
-      <section className="mt-6">
-        <SectionTitle>Your tasks</SectionTitle>
-        {tasks.length === 0 ? (
-          <p className="mt-3 text-pp-primary/70 italic">No daily tasks yet.</p>
-        ) : (
-          <ul className="mt-4 space-y-3">
-            {tasks.map((t, i) => {
-              const isFirst = i === 0;
-              const isLast = i === tasks.length - 1;
-              return (
-                <li
-                  key={t.id}
-                  className={`rounded-2xl ring-1 ring-pp-line/70 p-3 ${
-                    t.active ? "bg-pp-hover" : "bg-pp-soft/40 opacity-70"
-                  }`}
+        )}
+        {tasks.map((t, i) => (
+          <EditCard
+            key={t.id}
+            muted={!t.active}
+            title={t.name}
+            chips={
+              <>
+                {streaksOf(t.id).map((st) => (
+                  <span key={st.id} className="kid-chip bg-orange-100 text-orange-700">
+                    🔥 {st.name}
+                  </span>
+                ))}
+                <span className="kid-chip">{frequencyLabel(t.frequency)}</span>
+                <span className="kid-chip tabular-nums">+{t.points}</span>
+                {!t.active && <span className="kid-chip bg-slate-100 text-slate-600">Paused</span>}
+              </>
+            }
+          >
+            <form action={updateTaskAction} className="grid grid-cols-2 gap-3">
+              <input type="hidden" name="slug" value={slug} />
+              <input type="hidden" name="id" value={t.id} />
+              <div className="col-span-2">
+                <label className="label" htmlFor={`t-${t.id}-name`}>Name</label>
+                <input id={`t-${t.id}-name`} name="name" defaultValue={t.name} required className="input" />
+              </div>
+              <div className="col-span-2">
+                <label className="label" htmlFor={`t-${t.id}-desc`}>What to do (optional)</label>
+                <input id={`t-${t.id}-desc`} name="description" defaultValue={t.description ?? ""} className="input" />
+              </div>
+              <div>
+                <label className="label" htmlFor={`t-${t.id}-points`}>Points</label>
+                <input id={`t-${t.id}-points`} name="points" type="number" min={0} max={1000} defaultValue={t.points} className="input" />
+              </div>
+              <div>
+                <label className="label" htmlFor={`t-${t.id}-freq`}>How often</label>
+                {freqSelect(`t-${t.id}-freq`, t.frequency)}
+              </div>
+              <label className="kid-body flex items-center gap-2 font-medium col-span-2">
+                <input type="checkbox" name="active" defaultChecked={t.active} className="size-4 accent-kid-strong" />
+                Active
+              </label>
+              <div className="col-span-2">
+                <button type="submit" className="kid-btn">Save</button>
+              </div>
+            </form>
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-kid-track pt-4">
+              <form action={moveTaskUpAction}>
+                <input type="hidden" name="slug" value={slug} />
+                <input type="hidden" name="id" value={t.id} />
+                <button type="submit" disabled={i === 0} className="kid-btn-quiet px-4 py-2 text-[14px] disabled:opacity-40">
+                  ↑ Move up
+                </button>
+              </form>
+              <form action={moveTaskDownAction}>
+                <input type="hidden" name="slug" value={slug} />
+                <input type="hidden" name="id" value={t.id} />
+                <button
+                  type="submit"
+                  disabled={i === tasks.length - 1}
+                  className="kid-btn-quiet px-4 py-2 text-[14px] disabled:opacity-40"
                 >
-                  <div className="flex items-start gap-2">
-                    <div className="flex flex-col gap-1 pt-7">
-                      <form action={moveTaskUpAction}>
-                        <input type="hidden" name="slug" value={slug} />
-                        <input type="hidden" name="id" value={t.id} />
-                        <button
-                          type="submit"
-                          disabled={isFirst}
-                          aria-label="Move up"
-                          className="grid place-items-center size-7 rounded-lg ring-1 ring-pp-line bg-white text-pp-primary hover:bg-pp-hover disabled:opacity-30 disabled:cursor-not-allowed"
-                        >
-                          ▲
-                        </button>
-                      </form>
-                      <form action={moveTaskDownAction}>
-                        <input type="hidden" name="slug" value={slug} />
-                        <input type="hidden" name="id" value={t.id} />
-                        <button
-                          type="submit"
-                          disabled={isLast}
-                          aria-label="Move down"
-                          className="grid place-items-center size-7 rounded-lg ring-1 ring-pp-line bg-white text-pp-primary hover:bg-pp-hover disabled:opacity-30 disabled:cursor-not-allowed"
-                        >
-                          ▼
-                        </button>
-                      </form>
-                    </div>
+                  ↓ Move down
+                </button>
+              </form>
+              <form action={deleteTaskAction} className="ml-auto">
+                <input type="hidden" name="slug" value={slug} />
+                <input type="hidden" name="id" value={t.id} />
+                <button type="submit" className="px-2 text-[14px] font-medium text-rose-600 underline underline-offset-4">
+                  Delete
+                </button>
+              </form>
+            </div>
+          </EditCard>
+        ))}
 
-                    <form
-                      action={updateTaskAction}
-                      className="flex-1 grid gap-2 sm:grid-cols-[1fr_5rem_7rem_auto] sm:items-end"
-                    >
-                      <input type="hidden" name="slug" value={slug} />
-                      <input type="hidden" name="id" value={t.id} />
-                      <div>
-                        <label className="label">Name</label>
-                        <input
-                          name="name"
-                          defaultValue={t.name}
-                          required
-                          className="input"
-                        />
-                        <input
-                          name="description"
-                          defaultValue={t.description ?? ""}
-                          placeholder="Description (optional)"
-                          className="input mt-2"
-                        />
-                        {/* Part of a streak: say so (the kid's Tasks tab marks it too). */}
-                        {streaks.some((st) => st.taskIds.includes(t.id)) && (
-                          <p className="mt-2 inline-flex flex-wrap items-center gap-1 rounded-full bg-orange-100 px-3 py-1 text-[13px] font-medium text-orange-700">
-                            🔥 Part of{" "}
-                            {streaks
-                              .filter((st) => st.taskIds.includes(t.id))
-                              .map((st) => st.name)
-                              .join(", ")}
-                          </p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="label">Points</label>
-                        <input
-                          name="points"
-                          type="number"
-                          min={0}
-                          max={1000}
-                          defaultValue={t.points}
-                          className="input"
-                        />
-                      </div>
-                      <div>
-                        <label className="label">How often</label>
-                        <select
-                          name="frequency"
-                          defaultValue={t.frequency}
-                          className="input"
-                        >
-                          {FREQUENCY_OPTIONS.map((f) => (
-                            <option key={f} value={f}>
-                              {frequencyLabel(f)}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <label className="flex items-center gap-2 text-pp-primary font-semibold">
-                        <input
-                          type="checkbox"
-                          name="active"
-                          defaultChecked={t.active}
-                          className="accent-pp-primary"
-                        />
-                        Active
-                      </label>
-                      <div className="sm:col-span-4 flex gap-2">
-                        <button type="submit" className="btn-soft">
-                          Save
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                  <form action={deleteTaskAction} className="mt-2">
-                    <input type="hidden" name="slug" value={slug} />
-                    <input type="hidden" name="id" value={t.id} />
-                    <button
-                      type="submit"
-                      className="text-xs text-rose-600 hover:underline"
-                    >
-                      Delete permanently
-                    </button>
-                  </form>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <EditCard title="+ Add a task" add>
+          <form action={createTaskAction} className="grid grid-cols-2 gap-3">
+            <input type="hidden" name="slug" value={slug} />
+            <div className="col-span-2">
+              <label className="label" htmlFor="new-name">Name</label>
+              <input id="new-name" name="name" required className="input" placeholder="Make bed" />
+            </div>
+            <div className="col-span-2">
+              <label className="label" htmlFor="new-desc">What to do (optional)</label>
+              <input id="new-desc" name="description" className="input" placeholder="Pillows up, blanket smooth" />
+            </div>
+            <div>
+              <label className="label" htmlFor="new-points">Points</label>
+              <input id="new-points" name="points" type="number" min={0} max={1000} defaultValue={5} required className="input" />
+            </div>
+            <div>
+              <label className="label" htmlFor="new-frequency">How often</label>
+              {freqSelect("new-frequency", "daily")}
+            </div>
+            <div className="col-span-2">
+              <button type="submit" className="kid-btn">Add task</button>
+            </div>
+          </form>
+        </EditCard>
       </section>
-      </AccordionCard>
 
-      <AccordionCard
-        title="Streaks"
-        summary={streaks.length ? `${streaks.length} streak${streaks.length === 1 ? "" : "s"}` : "Bonus points + game unlocks"}
-      >
-        <p className="text-pp-muted">
-          Pick daily tasks to do every day — all of them, or any few of them. Each time a kid keeps it up for the number of days you set, they get the
-          bonus points and an arcade ticket. Tickets save up; each one plays a mini game while a streak is going — a
-          surprise game, or one they pick once a streak has run two weeks. Missing a day starts it over.
+      {/* Streaks: same pattern. */}
+      <section className="space-y-2.5">
+        <h2 className="px-1 text-[22px] font-medium leading-[26px] text-kid-text">Streaks</h2>
+        <p className="kid-body px-1 opacity-80">
+          Daily tasks done so many days in a row earn bonus points and an arcade ticket. Missing a day starts it over.
         </p>
+        {streaks.map((s) => (
+          <EditCard
+            key={s.id}
+            muted={!s.active}
+            title={`🔥 ${s.name}`}
+            chips={
+              <>
+                <span className="kid-chip">{s.days_required} days</span>
+                <span className="kid-chip tabular-nums">+{s.bonus_points}</span>
+                {s.active &&
+                  progress.map(({ kid, runs }) => (
+                    <span key={kid.id} className="kid-chip bg-orange-100 text-orange-700">
+                      {kid.name} · {runs.get(s.id) ?? 0} day{(runs.get(s.id) ?? 0) === 1 ? "" : "s"}
+                    </span>
+                  ))}
+                {!s.active && <span className="kid-chip bg-slate-100 text-slate-600">Paused</span>}
+              </>
+            }
+          >
+            <form action={updateStreakAction}>
+              <input type="hidden" name="slug" value={slug} />
+              <input type="hidden" name="id" value={s.id} />
+              <StreakFields streak={s} dailyTasks={dailyTasks} idPrefix={`streak-${s.id}`} />
+              <label className="kid-body mt-3 flex items-center gap-2 font-medium">
+                <input type="checkbox" name="active" defaultChecked={s.active} className="size-4 accent-kid-strong" />
+                Active
+              </label>
+              <button type="submit" className="kid-btn mt-4">Save</button>
+            </form>
+            <div className="mt-4 border-t border-kid-track pt-4 text-right">
+              <DeleteStreakButton slug={slug} id={s.id} name={s.name} />
+            </div>
+          </EditCard>
+        ))}
 
-        {streaks.length > 0 && (
-          <ul className="mt-4 space-y-3">
-            {streaks.map((s) => (
-              <li
-                key={s.id}
-                className={`rounded-2xl ring-1 ring-pp-line/70 p-3 ${s.active ? "bg-pp-hover" : "bg-pp-soft/40 opacity-70"}`}
-              >
-                {progress.length > 0 && s.active && (
-                  <p className="mb-2 font-semibold text-pp-primary">
-                    {progress
-                      .map(({ kid, runs }) => {
-                        const days = runs.get(s.id) ?? 0;
-                        const toGo = s.days_required - (days % s.days_required);
-                        return `${kid.name} 🔥 ${days} day${days === 1 ? "" : "s"} · reward in ${toGo}`;
-                      })
-                      .join(" · ")}
-                  </p>
-                )}
-                <form action={updateStreakAction}>
-                  <input type="hidden" name="slug" value={slug} />
-                  <input type="hidden" name="id" value={s.id} />
-                  <StreakFields streak={s} dailyTasks={dailyTasks} idPrefix={`streak-${s.id}`} />
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <label className="flex items-center gap-2 text-pp-primary font-semibold">
-                      <input type="checkbox" name="active" defaultChecked={s.active} className="accent-pp-primary" />
-                      Active
-                    </label>
-                    <button type="submit" className="btn-soft">
-                      Save
-                    </button>
-                  </div>
-                </form>
-                <div className="mt-2">
-                  <DeleteStreakButton slug={slug} id={s.id} name={s.name} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <section className="mt-6 rounded-2xl ring-1 ring-pp-line/70 p-4">
-          <SectionTitle>Add a streak</SectionTitle>
+        <EditCard title="+ Add a streak" add>
           {dailyTasks.length === 0 ? (
-            <p className="mt-2 text-pp-muted italic">Add a daily task first — streaks are built from daily tasks.</p>
+            <p className="kid-body opacity-70">Add a daily task first — streaks are built from daily tasks.</p>
           ) : (
-            <form action={createStreakAction} className="mt-3">
+            <form action={createStreakAction}>
               <input type="hidden" name="slug" value={slug} />
               <StreakFields dailyTasks={dailyTasks} idPrefix="new-streak" />
-              <button type="submit" className="btn-soft mt-3">
-                Add streak
-              </button>
+              <button type="submit" className="kid-btn mt-4">Add streak</button>
             </form>
           )}
-        </section>
-      </AccordionCard>
+        </EditCard>
+      </section>
     </div>
   );
 }
@@ -345,8 +243,8 @@ function StreakFields({
   idPrefix: string;
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <div className="sm:col-span-2">
+    <div className="grid grid-cols-2 gap-3">
+      <div className="col-span-2">
         <label className="label" htmlFor={`${idPrefix}-name`}>
           Streak name
         </label>
@@ -359,27 +257,27 @@ function StreakFields({
           className="input"
         />
       </div>
-      <fieldset className="sm:col-span-2">
+      <fieldset className="col-span-2">
         <legend className="label">Tasks in this streak</legend>
         <div className="flex flex-wrap gap-2">
           {dailyTasks.map((t) => (
             <label
               key={t.id}
-              className="flex items-center gap-2 rounded-full bg-white ring-1 ring-pp-line px-3 py-1.5 text-pp-primary font-medium has-[:checked]:bg-pp-tint has-[:checked]:ring-pp-primary"
+              className="flex cursor-pointer items-center gap-2 rounded-full bg-kid-track px-3.5 py-2 text-[15px] font-medium text-kid-text has-[:checked]:bg-kid-strong has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-kid-text"
             >
               <input
                 type="checkbox"
                 name="task_ids"
                 value={t.id}
                 defaultChecked={streak?.taskIds.includes(t.id)}
-                className="accent-pp-primary"
+                className="sr-only"
               />
               {t.name}
             </label>
           ))}
         </div>
       </fieldset>
-      <div className="sm:col-span-2">
+      <div className="col-span-2">
         <label className="label" htmlFor={`${idPrefix}-needed`}>
           How many of these each day
         </label>
@@ -393,14 +291,14 @@ function StreakFields({
           placeholder="All of them"
           className="input max-w-[12rem]"
         />
-        <p className="mt-1 text-[12px] text-pp-muted">
+        <p className="mt-1.5 text-[13px] text-kid-text opacity-70">
           Leave blank to need every task. Pick 3 of 4 and any three count (no lunch on Fridays? reading instead
           is fine).
         </p>
       </div>
       <div>
         <label className="label" htmlFor={`${idPrefix}-days`}>
-          Days in a row for a reward
+          Days in a row
         </label>
         <input
           id={`${idPrefix}-days`}
@@ -428,15 +326,15 @@ function StreakFields({
           className="input"
         />
       </div>
-      <label className="sm:col-span-2 flex items-center gap-2 text-pp-primary font-semibold">
+      <label className="kid-body flex flex-wrap items-center gap-x-2 font-medium col-span-2">
         <input
           type="checkbox"
           name="skip_weekends"
           defaultChecked={streak?.skip_weekends ?? false}
-          className="accent-pp-primary"
+          className="size-4 accent-kid-strong"
         />
         Skip weekends
-        <span className="font-normal text-pp-muted">— school days only; Sat &amp; Sun don&apos;t count or break it</span>
+        <span className="w-full pl-6 text-[13px] font-normal opacity-70">School days only — Sat &amp; Sun don&apos;t count or break it.</span>
       </label>
     </div>
   );

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SectionPill } from "./ui";
 
 // Shows the kid sign-in URL (the household's /h/{slug} page) with quick
 // share affordances. Origin is derived client-side so it matches whatever
@@ -41,9 +40,8 @@ export function KidUrlCard({ slug }: { slug: string }) {
   };
 
   return (
-    <section className="card">
-      <SectionPill>Kid sign-in URL</SectionPill>
-      <p className="text-pp-muted mt-2">
+    <section>
+      <p className="kid-body opacity-70">
         Share this with your kid — bookmark it on their phone or add it to
         their home screen.
       </p>
@@ -74,7 +72,7 @@ export function KidUrlCard({ slug }: { slug: string }) {
         )}
       </div>
 
-      <p className="mt-3 text-[12px] text-pp-muted">
+      <p className="mt-3 text-[13px] text-kid-text opacity-70">
         Your kid still needs their PIN to unlock the checklist after
         opening the link.
       </p>

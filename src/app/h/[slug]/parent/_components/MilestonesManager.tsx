@@ -6,11 +6,9 @@ import {
   updateMilestoneAction,
 } from "../_actions/milestones";
 
-// Milestone editor rendered nested inside an active goal's card. Parents
-// add "small unlocks" (e.g. ice cream at 500 pts on a 5000-pt dog goal);
-// the kid sees them on their progress bar as named dots that light up as
-// they pass. No outer section wrapper — the parent goal card already
-// provides the card chrome.
+// The goal's milestones — small rewards along the way (ice cream at 500 on
+// a 5,000-point dog goal). The kid sees them as dots on their progress bar
+// that light up as they pass. A row each; tap one to edit it.
 export function MilestonesManager({
   slug,
   goal,
@@ -22,131 +20,91 @@ export function MilestonesManager({
   progress: number;
   milestones: V2GoalMilestone[];
 }) {
-  return (
-    <div>
-      <h3
-        className="text-pp-primary-strong"
-        style={{ fontSize: 14, fontWeight: 600 }}
-      >
-        Milestones
-      </h3>
-      <p className="text-pp-muted mt-1 text-[12px]">
-        Add small rewards along the way to {goal.name.toLowerCase()}. They
-        show as dots on the progress bar — they light up when reached. Add
-        an emoji to show it on the goal ring too.
-      </p>
+  const fields = (m?: V2GoalMilestone) => (
+    <>
+      <div className="col-span-2">
+        <label className="label" htmlFor={`ms-${m?.id ?? "new"}-name`}>Reward</label>
+        <input
+          id={`ms-${m?.id ?? "new"}-name`}
+          name="name"
+          defaultValue={m?.name}
+          required
+          maxLength={60}
+          className="input"
+          placeholder="Ice cream"
+        />
+      </div>
+      <div>
+        <label className="label" htmlFor={`ms-${m?.id ?? "new"}-points`}>At points</label>
+        <input
+          id={`ms-${m?.id ?? "new"}-points`}
+          name="points"
+          type="number"
+          min={1}
+          max={goal.target_points - 1}
+          defaultValue={m?.points}
+          required
+          className="input"
+          placeholder="500"
+        />
+      </div>
+      <EmojiField defaultValue={m?.emoji} />
+    </>
+  );
 
-      {milestones.length > 0 ? (
-        <ul className="mt-4 space-y-2">
+  return (
+    <div className="kid-card">
+      <h2 className="kid-title">Milestones</h2>
+      <p className="kid-body mt-1 opacity-70">Small rewards on the way — they light up on the progress bar when reached.</p>
+
+      {milestones.length > 0 && (
+        <ul className="mt-3 divide-y divide-kid-track">
           {milestones.map((m) => {
             const unlocked = progress >= m.points;
             return (
-              <li
-                key={m.id}
-                className="rounded-2xl ring-1 ring-pp-line/70 bg-pp-hover p-3 min-w-0"
-              >
-                <form
-                  action={updateMilestoneAction}
-                  className="grid gap-2 sm:grid-cols-[1fr_8rem_4rem_auto_auto] sm:items-end"
-                >
-                  <input type="hidden" name="slug" value={slug} />
-                  <input type="hidden" name="id" value={m.id} />
-                  <div className="min-w-0">
-                    <label className="label">Reward</label>
-                    <input
-                      name="name"
-                      defaultValue={m.name}
-                      required
-                      maxLength={60}
-                      className="input w-full"
-                      placeholder="Ice cream"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <label className="label">Points</label>
-                    <input
-                      name="points"
-                      type="number"
-                      min={1}
-                      max={goal.target_points - 1}
-                      defaultValue={m.points}
-                      required
-                      className="input w-full"
-                    />
-                  </div>
-                  <EmojiField defaultValue={m.emoji} />
-                  <button type="submit" className="btn-secondary">
-                    Save
-                  </button>
-                  <span
-                    className={`inline-flex items-center justify-center rounded-full px-3 py-1 text-[12px] font-semibold ${
-                      unlocked
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-pp-tint text-pp-primary"
-                    }`}
-                  >
-                    {unlocked ? "Unlocked" : "Locked"}
-                  </span>
-                </form>
-                <form action={deleteMilestoneAction} className="mt-2">
-                  <input type="hidden" name="slug" value={slug} />
-                  <input type="hidden" name="id" value={m.id} />
-                  <button
-                    type="submit"
-                    className="text-xs text-rose-600 hover:underline"
-                  >
-                    Remove milestone
-                  </button>
-                </form>
+              <li key={m.id}>
+                <details className="group py-2.5">
+                  <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+                    <span className="w-7 text-center text-[22px] leading-none" aria-hidden>
+                      {m.emoji || "⭐"}
+                    </span>
+                    <span className="kid-body min-w-0 flex-1 truncate font-medium">{m.name}</span>
+                    <span className="text-[14px] tabular-nums text-kid-text opacity-70">{m.points.toLocaleString()}</span>
+                    {unlocked && <span className="kid-chip bg-emerald-100 text-emerald-800">✓</span>}
+                  </summary>
+                  <form action={updateMilestoneAction} className="mt-3 grid grid-cols-[1fr_5rem] gap-3">
+                    <input type="hidden" name="slug" value={slug} />
+                    <input type="hidden" name="id" value={m.id} />
+                    {fields(m)}
+                    <div className="col-span-2">
+                      <button type="submit" className="kid-btn">Save</button>
+                    </div>
+                  </form>
+                  <form action={deleteMilestoneAction} className="mt-3 text-right">
+                    <input type="hidden" name="slug" value={slug} />
+                    <input type="hidden" name="id" value={m.id} />
+                    <button type="submit" className="px-2 text-[14px] font-medium text-rose-600 underline underline-offset-4">
+                      Remove
+                    </button>
+                  </form>
+                </details>
               </li>
             );
           })}
         </ul>
-      ) : (
-        <p className="mt-4 text-pp-primary/70 italic">
-          No milestones yet. Add the first one below.
-        </p>
       )}
 
-      <form
-        action={createMilestoneAction}
-        className="mt-4 grid gap-2 sm:grid-cols-[1fr_8rem_4rem_auto] sm:items-end"
-      >
-        <input type="hidden" name="slug" value={slug} />
-        <input type="hidden" name="goal_id" value={goal.id} />
-        <div className="min-w-0">
-          <label className="label" htmlFor="ms-new-name">
-            Reward
-          </label>
-          <input
-            id="ms-new-name"
-            name="name"
-            required
-            maxLength={60}
-            className="input w-full"
-            placeholder="Ice cream"
-          />
-        </div>
-        <div className="min-w-0">
-          <label className="label" htmlFor="ms-new-points">
-            Points
-          </label>
-          <input
-            id="ms-new-points"
-            name="points"
-            type="number"
-            min={1}
-            max={goal.target_points - 1}
-            required
-            className="input w-full"
-            placeholder="500"
-          />
-        </div>
-        <EmojiField />
-        <button type="submit" className="btn-soft">
-          Add milestone
-        </button>
-      </form>
+      <details className="group mt-3">
+        <summary className="kid-btn-quiet cursor-pointer list-none [&::-webkit-details-marker]:hidden">+ Add a milestone</summary>
+        <form action={createMilestoneAction} className="mt-4 grid grid-cols-[1fr_5rem] gap-3">
+          <input type="hidden" name="slug" value={slug} />
+          <input type="hidden" name="goal_id" value={goal.id} />
+          {fields()}
+          <div className="col-span-2">
+            <button type="submit" className="kid-btn">Add milestone</button>
+          </div>
+        </form>
+      </details>
     </div>
   );
 }

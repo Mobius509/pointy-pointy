@@ -2,12 +2,10 @@
 import { requireHouseholdAccess } from "@/lib/v2/auth";
 import { getHouseholdRecentCompletions, getKidProfiles } from "@/lib/v2/data";
 import { avatarSrc } from "@/lib/avatar";
-import {
-  approveCompletionAction,
-  deleteCompletionAction,
-  denyCompletionAction,
-} from "../_actions/approvals";
-import { PageTitle, SectionPill } from "../_components/ui";
+import Link from "next/link";
+import { todayInTimezone } from "@/lib/time";
+import { ApprovedRowMenu } from "../_components/ApprovedRowMenu";
+import { PageTitle } from "../_components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -30,137 +28,75 @@ export default async function ParentActivityPage({
     groups.set(c.completed_on, arr);
   }
 
+  const today = todayInTimezone(household.timezone);
+  const dayLabel = (day: string) => {
+    if (day === today) return "Today";
+    const d = new Date(`${day}T12:00:00Z`);
+    const diff = Math.round((new Date(`${today}T12:00:00Z`).getTime() - d.getTime()) / 86_400_000);
+    if (diff === 1) return "Yesterday";
+    return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+  };
+
   return (
-    <div className="space-y-6 text-[14px]">
+    <div className="space-y-8">
       <PageTitle>Activity</PageTitle>
 
-      <section className="card">
-        <SectionPill>Activity log</SectionPill>
-        <p className="text-pp-muted mt-2">
-          Up to last 200 entries across all kids. Use Undo to remove a wrong
-          award.
-        </p>
-
-        {items.length === 0 ? (
-          <p className="mt-4 text-pp-primary/70 italic">No activity yet.</p>
-        ) : (
-          <div className="mt-4 space-y-5">
-            {[...groups.entries()].map(([day, dayItems]) => {
-              const dayTotal = dayItems
-                .filter((c) => c.status === "approved")
-                .reduce((sum, c) => sum + c.points_snapshot, 0);
-              return (
-                <div key={day}>
-                  <div className="flex items-baseline justify-between mb-2">
-                    <h3 className="font-semibold text-pp-primary-strong">{day}</h3>
-                    <span className="font-semibold text-pp-primary tabular-nums">
-                      +{dayTotal}
-                    </span>
-                  </div>
-                  <ul className="divide-y divide-pp-soft">
-                    {dayItems.map((c) => {
-                      const pending = c.status === "pending";
-                      const kid = c.kid_profile_id
-                        ? kidById.get(c.kid_profile_id)
-                        : undefined;
-                      const icon = pending
-                        ? "⏳ "
-                        : c.is_bonus
-                          ? "⭐ "
-                          : "✅ ";
-                      return (
-                        <li
-                          key={c.id}
-                          className={`flex flex-wrap items-center justify-between gap-3 py-2 ${
-                            pending
-                              ? "bg-pp-soft/60 -mx-2 px-2 rounded-lg"
-                              : ""
-                          }`}
-                        >
-                          <span className="min-w-0">
-                            <span className="font-medium text-pp-primary">
-                              {icon}
-                              {c.task_name_snapshot}
-                            </span>
-                            {kid && (
-                              <span className="ml-2 inline-flex items-center gap-1 text-xs text-pp-muted">
-                                <img
-                                  src={avatarSrc(kid.avatar_emoji)}
-                                  alt=""
-                                  aria-hidden
-                                  className="w-4 h-4 object-contain"
-                                />
-                                {kid.name}
-                              </span>
-                            )}
-                            {c.note && (
-                              <span className="block text-xs text-pp-muted">
-                                {c.note}
-                              </span>
-                            )}
-                          </span>
-                          <span className="flex items-center gap-2">
-                            <span
-                              className={`font-semibold tabular-nums ${
-                                pending ? "text-amber-700" : "text-pp-primary"
-                              }`}
-                            >
-                              +{c.points_snapshot}
-                            </span>
-                            {pending ? (
-                              <>
-                                <form action={approveCompletionAction}>
-                                  <input
-                                    type="hidden"
-                                    name="slug"
-                                    value={slug}
-                                  />
-                                  <input type="hidden" name="id" value={c.id} />
-                                  <button
-                                    type="submit"
-                                    className="rounded-full bg-pp-tint text-pp-primary font-semibold px-3 py-1 text-xs"
-                                  >
-                                    Approve
-                                  </button>
-                                </form>
-                                <form action={denyCompletionAction}>
-                                  <input
-                                    type="hidden"
-                                    name="slug"
-                                    value={slug}
-                                  />
-                                  <input type="hidden" name="id" value={c.id} />
-                                  <button
-                                    type="submit"
-                                    className="rounded-full bg-white border border-pp-line text-pp-primary font-semibold px-3 py-1 text-xs"
-                                  >
-                                    Deny
-                                  </button>
-                                </form>
-                              </>
-                            ) : (
-                              <form action={deleteCompletionAction}>
-                                <input type="hidden" name="slug" value={slug} />
-                                <input type="hidden" name="id" value={c.id} />
-                                <button
-                                  type="submit"
-                                  className="text-xs text-rose-600 hover:underline"
-                                >
-                                  Undo
-                                </button>
-                              </form>
-                            )}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
+      {items.length === 0 ? (
+        <section className="kid-card">
+          <p className="kid-body opacity-70">Nothing yet — finished tasks and bonuses show up here.</p>
+        </section>
+      ) : (
+        <div className="space-y-2.5">
+          {[...groups.entries()].map(([day, dayItems]) => {
+            const dayTotal = dayItems
+              .filter((c) => c.status === "approved")
+              .reduce((sum, c) => sum + c.points_snapshot, 0);
+            return (
+              <section key={day} className="kid-card">
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="kid-title">{dayLabel(day)}</h2>
+                  <span className="kid-chip tabular-nums">+{dayTotal}</span>
                 </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
+                <ul className="mt-2 divide-y divide-kid-track">
+                  {dayItems.map((c) => {
+                    const pending = c.status === "pending";
+                    const kid = c.kid_profile_id ? kidById.get(c.kid_profile_id) : undefined;
+                    return (
+                      <li key={c.id} className="flex items-center gap-3 py-2.5">
+                        {kid && kids.length > 1 && (
+                          <img
+                            src={avatarSrc(kid.avatar_emoji)}
+                            alt={kid.name}
+                            title={kid.name}
+                            className="size-8 flex-shrink-0 object-contain"
+                          />
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="kid-body block truncate">
+                            {c.is_bonus ? "⭐ " : ""}
+                            {c.task_name_snapshot}
+                          </span>
+                          {c.note && <span className="block text-[13px] text-kid-text opacity-60">{c.note}</span>}
+                        </span>
+                        {pending ? (
+                          <Link href={`/h/${slug}/parent`} className="kid-chip bg-amber-100 text-amber-800">
+                            ⏳ To approve
+                          </Link>
+                        ) : (
+                          <>
+                            <span className="kid-chip tabular-nums">+{c.points_snapshot}</span>
+                            <ApprovedRowMenu slug={slug} id={c.id} label={c.task_name_snapshot} />
+                          </>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
