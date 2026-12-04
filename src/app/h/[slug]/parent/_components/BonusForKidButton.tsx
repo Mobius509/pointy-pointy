@@ -52,19 +52,19 @@ export function BonusForKidButton({
           }}
         >
           <div
-            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-xl ring-1 ring-slate-200 p-6"
+            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-xl ring-1 ring-pp-line p-6"
             role="dialog"
             aria-modal="true"
           >
             <div className="flex items-start justify-between mb-3">
-              <h2 className="text-xl font-extrabold text-slate-800">
+              <h2 className="text-xl font-medium text-pp-primary">
                 Award {kid.name} a bonus
               </h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close"
-                className="size-8 rounded-full grid place-items-center text-slate-500 hover:bg-slate-100"
+                className="size-8 rounded-full grid place-items-center text-pp-primary/70 hover:bg-pp-soft"
               >
                 ✕
               </button>

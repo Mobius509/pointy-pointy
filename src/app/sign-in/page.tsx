@@ -12,11 +12,11 @@ export default async function SignInPage({
   const params = await searchParams;
   return (
     <AuthShell showSignInLink={false}>
-      <div className="w-full max-w-md rounded-3xl bg-white/70 backdrop-blur-md p-7">
-        <h1 className="text-2xl font-extrabold text-pp-primary">
+      <div className="w-full max-w-md rounded-[36px] bg-white p-7">
+        <h1 className="text-[28px] font-medium leading-[30px] text-pp-primary">
           Welcome back
         </h1>
-        <p className="text-sm text-slate-700 mt-1">
+        <p className="mt-2 text-[15px] text-pp-primary/80">
           Sign in to manage your family&apos;s tasks and points.
         </p>
         {params.confirm && (
@@ -26,11 +26,11 @@ export default async function SignInPage({
           </p>
         )}
         <SignInForm next={params.next ?? ""} />
-        <p className="text-sm text-slate-600 mt-4 text-center">
+        <p className="mt-5 text-center text-[15px] text-pp-primary/80">
           New here?{" "}
           <Link
             href="/sign-up"
-            className="font-semibold text-pp-primary hover:underline"
+            className="font-medium text-pp-accent underline underline-offset-4"
           >
             Create a family
           </Link>

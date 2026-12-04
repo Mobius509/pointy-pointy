@@ -68,7 +68,7 @@ function StreakWeekCard({ slug, home, preview }: { slug: string; home: KidHome; 
           <li
             key={d.day}
             title={`${weekday(d.day)}: ${d.state}`}
-            className={`relative flex h-[70px] flex-1 flex-col items-center rounded-full ${
+            className={`relative flex h-[70px] max-w-[48px] flex-1 flex-col items-center rounded-full ${
               d.state === "rest" ? "justify-center bg-[#F1F1F1] text-[#BDBDBD]" : "justify-end bg-kid-track pb-2.5 text-kid-text"
             } ${d.state === "today" ? "ring-2 ring-inset ring-kid-strong/50" : ""}`}
           >

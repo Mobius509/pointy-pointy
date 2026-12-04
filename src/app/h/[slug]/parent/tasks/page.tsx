@@ -133,7 +133,7 @@ export default async function ParentTasksPage({
       <section className="mt-6">
         <SectionTitle>Your tasks</SectionTitle>
         {tasks.length === 0 ? (
-          <p className="mt-3 text-slate-500 italic">No daily tasks yet.</p>
+          <p className="mt-3 text-pp-primary/70 italic">No daily tasks yet.</p>
         ) : (
           <ul className="mt-4 space-y-3">
             {tasks.map((t, i) => {
@@ -194,6 +194,16 @@ export default async function ParentTasksPage({
                           placeholder="Description (optional)"
                           className="input mt-2"
                         />
+                        {/* Part of a streak: say so (the kid's Tasks tab marks it too). */}
+                        {streaks.some((st) => st.taskIds.includes(t.id)) && (
+                          <p className="mt-2 inline-flex flex-wrap items-center gap-1 rounded-full bg-orange-100 px-3 py-1 text-[13px] font-medium text-orange-700">
+                            🔥 Part of{" "}
+                            {streaks
+                              .filter((st) => st.taskIds.includes(t.id))
+                              .map((st) => st.name)
+                              .join(", ")}
+                          </p>
+                        )}
                       </div>
                       <div>
                         <label className="label">Points</label>

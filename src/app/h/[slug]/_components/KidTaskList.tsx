@@ -23,9 +23,21 @@ type Item = {
 // The kid app 2.0's Tasks tab: a card per task — its name and what to do
 // across the top, then how often and the points, and the button: Done →
 // waiting for a parent (tap to take it back) → Approved (with Recall).
+// A task that's part of a streak is marked 🔥 (with the streak's name) and
+// outlined, so it's obvious which ones keep the streak going.
 // The 1.0 page keeps its own list (V2DailyChecklist). `readOnly`: a
 // parent's "Kid view" (the buttons don't do anything).
-export function KidTaskList({ slug, items, readOnly = false }: { slug: string; items: Item[]; readOnly?: boolean }) {
+export function KidTaskList({
+  slug,
+  items,
+  streakOf = {},
+  readOnly = false,
+}: {
+  slug: string;
+  items: Item[];
+  streakOf?: Record<string, string>; // task id → the streak it's part of
+  readOnly?: boolean;
+}) {
   const [state, setState] = useState<Record<string, ItemState>>(() =>
     Object.fromEntries(items.map((i) => [i.id, i.state])),
   );
@@ -69,13 +81,23 @@ export function KidTaskList({ slug, items, readOnly = false }: { slug: string; i
         {items.map((item) => {
           const s = state[item.id];
           return (
-            <li key={item.id} className={`kid-card space-y-4 transition ${s === "approved" ? "opacity-80" : ""}`}>
+            <li
+              key={item.id}
+              className={`kid-card space-y-4 transition ${s === "approved" ? "opacity-80" : ""} ${
+                streakOf[item.id] ? "ring-2 ring-inset ring-orange-300" : ""
+              }`}
+            >
               <div>
                 <h2 className="text-[21px] font-medium leading-[26px] text-kid-text">{item.name}</h2>
                 {item.description && <p className="kid-body mt-1 opacity-80">{item.description}</p>}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {streakOf[item.id] && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-3 py-1 text-[13px] font-medium text-orange-700">
+                      🔥 {streakOf[item.id]}
+                    </span>
+                  )}
                   <span className="kid-chip">{frequencyLabel(item.frequency)}</span>
                   <span className="kid-chip tabular-nums">+{item.points}</span>
                 </div>

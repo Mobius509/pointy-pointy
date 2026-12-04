@@ -8,6 +8,7 @@ import { Arcade } from "../../_components/Arcade";
 import { KidChrome } from "../../_components/KidChrome";
 import { KidStats } from "../../_components/KidStats";
 import { KidTaskList } from "../../_components/KidTaskList";
+import { streakOf } from "../../_lib/streak-of";
 import { KidExtra } from "../../_components/KidExtra";
 
 export const dynamic = "force-dynamic";
@@ -73,7 +74,7 @@ export default async function KidViewPreviewPage({
           <KidChrome slug={slug} hue={home.hue} householdName={home.householdName} initials={home.initials} preview>
             <KidStats slug={slug} home={home} preview />
             <h2 className="mb-3 mt-10 px-1 text-[27px] font-medium leading-[30px] text-kid-text">Tasks</h2>
-            <KidTaskList slug={slug} items={home.view.items} readOnly />
+            <KidTaskList slug={slug} items={home.view.items} streakOf={streakOf(home)} readOnly />
             <div className="mt-2.5">
               <KidExtra slug={slug} pendingProposals={home.view.pendingProposals} readOnly />
             </div>

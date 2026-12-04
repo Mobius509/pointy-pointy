@@ -35,7 +35,7 @@ export function KidPicker({
               setError(null);
               setPicked(k);
             }}
-            className="flex flex-col items-center gap-2 rounded-2xl bg-white ring-1 ring-slate-200 hover:ring-pp-primary active:scale-[0.98] transition p-5"
+            className="flex flex-col items-center gap-2 rounded-2xl bg-white ring-1 ring-pp-line hover:ring-pp-primary active:scale-[0.98] transition p-5"
           >
             <img
               src={avatarSrc(k.avatar_emoji)}
@@ -43,7 +43,7 @@ export function KidPicker({
               aria-hidden
               className="w-20 h-20 object-contain"
             />
-            <span className="font-bold text-slate-800">{k.name}</span>
+            <span className="font-bold text-pp-primary">{k.name}</span>
           </button>
         ))}
       </div>
@@ -59,7 +59,7 @@ export function KidPicker({
           if (!res.ok) setError(res.error);
         })
       }
-      className="rounded-2xl bg-white ring-1 ring-slate-200 p-5 max-w-sm mx-auto"
+      className="rounded-2xl bg-white ring-1 ring-pp-line p-5 max-w-sm mx-auto"
     >
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="kid_profile_id" value={picked.id} />
@@ -72,12 +72,12 @@ export function KidPicker({
           className="w-14 h-14 object-contain"
         />
         <div>
-          <div className="font-bold text-xl text-slate-800">{picked.name}</div>
+          <div className="font-bold text-xl text-pp-primary">{picked.name}</div>
           {kids.length > 1 && (
             <button
               type="button"
               onClick={() => setPicked(null)}
-              className="text-xs text-slate-500 hover:underline"
+              className="text-xs text-pp-primary/70 hover:underline"
             >
               Not me — pick someone else
             </button>

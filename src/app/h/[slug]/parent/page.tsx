@@ -115,7 +115,7 @@ export default async function ParentOverviewPage({
 
       {kids.length === 0 ? (
         <section className="rounded-2xl bg-white p-6 text-center shadow-sm">
-          <p className="text-slate-700">
+          <p className="text-pp-primary/90">
             Get started by adding your first kid in Settings.
           </p>
         </section>

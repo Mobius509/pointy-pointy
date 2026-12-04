@@ -194,16 +194,16 @@ export default async function ParentGoalPage({
       <section className="card">
         <SectionPill>History · {selectedKid.name}</SectionPill>
         {all.length === 0 ? (
-          <p className="mt-4 text-slate-500 italic">No goals yet.</p>
+          <p className="mt-4 text-pp-primary/70 italic">No goals yet.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-slate-100">
+          <ul className="mt-4 divide-y divide-pp-soft">
             {all.map((g) => (
               <li
                 key={g.id}
                 className="flex items-center justify-between gap-3 py-2"
               >
                 <span className="min-w-0">
-                  <span className="font-medium text-slate-800">{g.name}</span>
+                  <span className="font-medium text-pp-primary">{g.name}</span>
                   <span className="block text-xs text-pp-muted">
                     Started {new Date(g.started_at).toLocaleDateString()}
                     {g.redeemed_at &&

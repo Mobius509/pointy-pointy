@@ -17,18 +17,22 @@
 :root {
   color-scheme: light;
 
-  --pp-primary: 71 48 217; /* #4730D9 indigo — buttons, links, headings */
-  --pp-primary-strong: 51 32 158; /* #33209E deep indigo — hover, emphasis */
-  --pp-accent: 59 170 247; /* #3BAAF7 bright blue — gradient end */
-  --pp-muted: 128 122 176; /* #807AB0 — secondary text, captions */
-  --pp-line: 220 217 251; /* #DCD9FB — borders, dividers, bar track */
-  --pp-tint: 228 224 252; /* #E4E0FC — soft button fill */
-  --pp-tint-hover: 211 204 250; /* #D3CCFA — soft button hover */
-  --pp-soft: 241 240 254; /* #F1F0FE — subtle panels, input wells */
-  --pp-hover: 247 246 255; /* #F7F6FF — hover on white */
+  /* The app's colors — the kid app 2.0 palette in its default (lavender)
+     hue, so parents, sign-in and the kids' pages all match. Inside the kid
+     app these follow the kid's own color (kid-palette.ts PP_FROM_KID uses
+     the same mapping). */
+  --pp-primary: 119 54 183; /* #7736B7 headings, text, links (kid text) */
+  --pp-primary-strong: 105 25 185; /* #6919B9 emphasis, big numbers (kid text-strong) */
+  --pp-accent: 138 107 252; /* #8A6BFC buttons, highlights (kid strong) */
+  --pp-muted: 118 88 248; /* #7658F8 button hover, secondary (kid strong-deep) */
+  --pp-line: 212 183 247; /* #D4B7F7 borders, dividers, bar track (kid panel) */
+  --pp-tint: 229 212 249; /* #E5D4F9 soft button fill (kid panel-soft) */
+  --pp-tint-hover: 212 183 247; /* #D4B7F7 soft button hover (kid panel) */
+  --pp-soft: 239 226 253; /* #EFE2FD subtle panels, input wells (kid track) */
+  --pp-hover: 249 243 252; /* #F9F3FC hover on white, row panels (paler than input wells) */
 
-  --pp-bg-top: 220 217 251; /* page gradient, top */
-  --pp-bg-bottom: 241 240 254; /* page gradient, bottom */
+  --pp-bg-top: 244 217 246; /* the page (kid page) */
+  --pp-bg-bottom: 244 217 246;
 
   /* Celebration confetti/fireworks — cheerful non-brand pops. */
   --pp-party-pink: 255 20 147; /* #FF1493 */
@@ -230,26 +234,26 @@ body {
  * One class per look. Size tweaks go on the element (w-full, mt-3), not in
  * new variants. */
 @layer components {
-  /* White rounded panel. */
+  /* White rounded panel (the kid app 2.0's card). */
   .card {
-    @apply bg-white rounded-[32px] p-4 sm:p-6 shadow-sm;
+    @apply bg-white rounded-[36px] p-6;
   }
 
   /* Buttons — pill shaped. Add .btn-lg for the big auth/CTA size. */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-pp-primary text-white font-semibold px-5 py-2 text-sm transition hover:bg-pp-primary-strong active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-pp-accent text-white font-medium px-5 py-2.5 text-[15px] transition hover:bg-pp-muted active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
   }
   .btn-soft {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-pp-tint text-pp-primary font-semibold px-5 py-2 text-sm transition hover:bg-pp-tint-hover active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-pp-soft text-pp-primary font-medium px-5 py-2.5 text-[15px] transition hover:bg-pp-tint active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-white border border-pp-line text-pp-primary font-semibold px-5 py-2 text-sm transition hover:bg-pp-hover active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-white ring-1 ring-inset ring-pp-line text-pp-primary font-medium px-5 py-2.5 text-[15px] transition hover:bg-pp-hover active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-white border border-rose-200 text-rose-600 font-semibold px-5 py-2 text-sm transition hover:bg-rose-50 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-white ring-1 ring-inset ring-rose-200 text-rose-600 font-medium px-5 py-2.5 text-[15px] transition hover:bg-rose-50 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
   }
   .btn-lg {
-    @apply py-3 px-6 text-base font-bold;
+    @apply py-3.5 px-6 text-[17px];
   }
 
   /* Dialogs (src/app/_components/Dialog.tsx): dimmed backdrop + a panel
@@ -258,14 +262,14 @@ body {
     @apply fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-pp-primary-strong/30 backdrop-blur-sm p-0 sm:p-4;
   }
   .modal-panel {
-    @apply w-full sm:max-w-md bg-white rounded-t-[32px] sm:rounded-[32px] shadow-xl p-6 pb-safe-bottom sm:pb-6 max-h-[92vh] overflow-y-auto animate-celebrate-pop-in;
+    @apply w-full sm:max-w-md bg-white rounded-t-[36px] sm:rounded-[36px] shadow-xl p-6 pb-safe-bottom sm:pb-6 max-h-[92vh] overflow-y-auto animate-celebrate-pop-in;
   }
 
-  /* Form fields. */
+  /* Form fields: a soft well, like the kid app's text box. */
   .input {
-    @apply w-full rounded-xl border-pp-line bg-white px-3 py-2 text-[14px] ring-1 ring-pp-line focus:outline-none focus:ring-2 focus:ring-pp-primary;
+    @apply w-full rounded-[18px] border-0 bg-pp-soft px-4 py-3 text-[16px] text-pp-primary placeholder:text-pp-primary/40 focus:outline-none focus:ring-2 focus:ring-pp-accent;
   }
   .label {
-    @apply block text-[12px] font-semibold text-pp-muted uppercase tracking-wide mb-1;
+    @apply block text-[14px] font-medium text-pp-primary mb-1.5;
   }
 }

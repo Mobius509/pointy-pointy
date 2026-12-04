@@ -20,8 +20,8 @@ export function PendingApprovals({
   if (items.length === 0) {
     return (
       <section className="card">
-        <h3 className="text-lg font-bold text-slate-800">Pending approvals</h3>
-        <p className="text-sm text-slate-500 italic mt-1">
+        <h3 className="text-lg font-bold text-pp-primary">Pending approvals</h3>
+        <p className="text-sm text-pp-primary/70 italic mt-1">
           No tasks waiting. When a kid taps a task, it&apos;ll appear here for
           you to confirm.
         </p>
@@ -48,7 +48,7 @@ export function PendingApprovals({
                   <span className="font-semibold block truncate">
                     {isKidProposal ? "💡" : "⏳"} {c.task_name_snapshot}
                   </span>
-                  <span className="flex items-center gap-1 text-xs text-slate-500">
+                  <span className="flex items-center gap-1 text-xs text-pp-primary/70">
                     {kid && (
                       <>
                         <img
@@ -83,7 +83,7 @@ export function PendingApprovals({
                 <input type="hidden" name="slug" value={slug} />
                 <input type="hidden" name="id" value={c.id} />
                 {isKidProposal && (
-                  <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                  <label className="flex items-center gap-2 text-sm font-medium text-pp-primary/90">
                     Points
                     <input
                       name="points"

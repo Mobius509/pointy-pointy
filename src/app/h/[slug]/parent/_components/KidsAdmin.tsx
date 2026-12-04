@@ -28,7 +28,7 @@ export function KidsAdmin({
       <section className="card">
         <SectionPill>Your kids</SectionPill>
         {kids.length === 0 ? (
-          <p className="mt-4 text-slate-500 italic">
+          <p className="mt-4 text-pp-primary/70 italic">
             No kids yet — add one below to get started.
           </p>
         ) : (

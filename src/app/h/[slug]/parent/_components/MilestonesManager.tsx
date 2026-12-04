@@ -103,7 +103,7 @@ export function MilestonesManager({
           })}
         </ul>
       ) : (
-        <p className="mt-4 text-slate-500 italic">
+        <p className="mt-4 text-pp-primary/70 italic">
           No milestones yet. Add the first one below.
         </p>
       )}

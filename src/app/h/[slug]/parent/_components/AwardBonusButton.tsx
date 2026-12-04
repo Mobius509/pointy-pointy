@@ -32,7 +32,7 @@ export function AwardBonusButton({
 
   if (kids.length === 0) {
     return (
-      <p className="text-sm text-slate-500 italic">
+      <p className="text-sm text-pp-primary/70 italic">
         Add a kid first (Settings) to award bonuses.
       </p>
     );
@@ -59,25 +59,25 @@ export function AwardBonusButton({
           }}
         >
           <div
-            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-xl ring-1 ring-slate-200 p-6 max-h-[92vh] overflow-y-auto"
+            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-xl ring-1 ring-pp-line p-6 max-h-[92vh] overflow-y-auto"
             role="dialog"
             aria-modal="true"
           >
             <div className="flex items-start justify-between mb-3">
-              <h2 className="text-xl font-extrabold text-slate-800">
+              <h2 className="text-xl font-medium text-pp-primary">
                 Award a bonus
               </h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close"
-                className="size-8 rounded-full grid place-items-center text-slate-500 hover:bg-slate-100"
+                className="size-8 rounded-full grid place-items-center text-pp-primary/70 hover:bg-pp-soft"
               >
                 ✕
               </button>
             </div>
 
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-pp-primary/80">
               For one-off things they did that aren&apos;t on the daily list.
             </p>
 

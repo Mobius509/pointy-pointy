@@ -115,8 +115,13 @@ private struct StreakWeekCard: View {
             Text("This week's streak")
                 .kidFont(19)
                 .foregroundStyle(Theme.palette.text)
-            HStack(spacing: 8) {
-                ForEach(week, id: \.day) { pill($0) }
+            // Pills at most 48 wide, spread evenly (so they stay pills, not
+            // blobs, on a wide screen).
+            HStack(spacing: 0) {
+                ForEach(Array(week.enumerated()), id: \.element.day) { i, day in
+                    if i > 0 { Spacer(minLength: 8) }
+                    pill(day)
+                }
             }
             .padding(.top, 18)
             .padding(.bottom, 10)
@@ -158,7 +163,7 @@ private struct StreakWeekCard: View {
             default: EmptyView()
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: 48)
         .frame(height: 70)
     }
 

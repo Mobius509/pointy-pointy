@@ -40,6 +40,16 @@ private struct ChecklistRow: View {
                 }
                 .font(.rounded(12, .semibold))
                 .foregroundStyle(Theme.orange)
+                // Part of a streak: say so (as on the web's Tasks tab).
+                if let streak = model.today?.streaks?.first(where: { $0.taskIds?.contains(item.id) == true }) {
+                    Text("🔥 \(streak.name)")
+                        .font(.rounded(12, .semibold))
+                        .foregroundStyle(Color(hex: 0xC2410C))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Color(hex: 0xFFEDD5), in: Capsule())
+                        .padding(.top, 2)
+                }
             }
 
             Spacer(minLength: 8)

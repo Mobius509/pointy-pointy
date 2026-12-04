@@ -57,12 +57,8 @@ export default async function ParentAdminLayout({
       </header>
 
       <main className="flex-1 px-4 sm:px-6 pb-10">
-        <div
-          className="mx-auto w-full max-w-5xl bg-white/60 backdrop-blur-md p-3 sm:p-8"
-          style={{ borderRadius: 32 }}
-        >
-          {children}
-        </div>
+        {/* White cards straight on the page, like the kid app. */}
+        <div className="mx-auto w-full max-w-5xl">{children}</div>
       </main>
     </div>
   );

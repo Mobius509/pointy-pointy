@@ -71,14 +71,14 @@ export function ApprovedRowMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         disabled={pending}
-        className="size-7 grid place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+        className="size-7 grid place-items-center rounded-full text-pp-primary/50 hover:bg-pp-soft hover:text-pp-primary/90 disabled:opacity-50"
       >
         ⋯
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-1 z-20 min-w-[10rem] rounded-xl bg-white ring-1 ring-slate-200 shadow-md p-1"
+          className="absolute right-0 top-full mt-1 z-20 min-w-[10rem] rounded-xl bg-white ring-1 ring-pp-line shadow-md p-1"
         >
           <button
             type="button"

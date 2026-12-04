@@ -61,14 +61,14 @@ export function CoParentManager({
       </p>
 
       {members.length > 0 && (
-        <ul className="mt-3 divide-y divide-slate-100">
+        <ul className="mt-3 divide-y divide-pp-soft">
           {members.map((m) => (
             <li
               key={m.user_id}
               className="py-2 flex items-center justify-between gap-3"
             >
               <span>
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-pp-primary">
                   {m.email ?? "(no email)"}
                 </span>
                 <span className="ml-2 rounded-full bg-emerald-100 text-emerald-700 px-2 py-0.5 text-xs">
@@ -110,7 +110,7 @@ export function CoParentManager({
             be used once.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <code className="flex-1 min-w-0 truncate text-xs bg-white rounded-lg ring-1 ring-pp-line px-2 py-1 text-slate-700">
+            <code className="flex-1 min-w-0 truncate text-xs bg-white rounded-lg ring-1 ring-pp-line px-2 py-1 text-pp-primary/90">
               {generatedUrl}
             </code>
             <button
@@ -137,7 +137,7 @@ export function CoParentManager({
                   key={inv.id}
                   className="rounded-2xl bg-white ring-1 ring-pp-line p-2 flex flex-wrap items-center gap-2"
                 >
-                  <code className="flex-1 min-w-0 truncate text-xs text-slate-700">
+                  <code className="flex-1 min-w-0 truncate text-xs text-pp-primary/90">
                     {url}
                   </code>
                   <span className="text-xs text-pp-muted">

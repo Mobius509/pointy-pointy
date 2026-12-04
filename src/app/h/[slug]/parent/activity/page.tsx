@@ -42,7 +42,7 @@ export default async function ParentActivityPage({
         </p>
 
         {items.length === 0 ? (
-          <p className="mt-4 text-slate-500 italic">No activity yet.</p>
+          <p className="mt-4 text-pp-primary/70 italic">No activity yet.</p>
         ) : (
           <div className="mt-4 space-y-5">
             {[...groups.entries()].map(([day, dayItems]) => {
@@ -57,7 +57,7 @@ export default async function ParentActivityPage({
                       +{dayTotal}
                     </span>
                   </div>
-                  <ul className="divide-y divide-slate-100">
+                  <ul className="divide-y divide-pp-soft">
                     {dayItems.map((c) => {
                       const pending = c.status === "pending";
                       const kid = c.kid_profile_id
@@ -78,7 +78,7 @@ export default async function ParentActivityPage({
                           }`}
                         >
                           <span className="min-w-0">
-                            <span className="font-medium text-slate-800">
+                            <span className="font-medium text-pp-primary">
                               {icon}
                               {c.task_name_snapshot}
                             </span>

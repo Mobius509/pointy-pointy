@@ -18,23 +18,23 @@ export default async function SignUpPage({
 
   return (
     <AuthShell showSignUpLink={false}>
-      <div className="w-full max-w-md rounded-3xl bg-white/70 backdrop-blur-md p-7">
+      <div className="w-full max-w-md rounded-[36px] bg-white p-7">
         {inviteValid && invite ? (
           <>
-            <h1 className="text-2xl font-extrabold text-pp-primary">
+            <h1 className="text-[28px] font-medium leading-[30px] text-pp-primary">
               Join the {invite.household_name} family
             </h1>
-            <p className="text-sm text-slate-700 mt-1">
+            <p className="mt-2 text-[15px] text-pp-primary/80">
               You&apos;ve been invited as a co-parent. Set up a password to
               get started.
             </p>
           </>
         ) : (
           <>
-            <h1 className="text-2xl font-extrabold text-pp-primary">
+            <h1 className="text-[28px] font-medium leading-[30px] text-pp-primary">
               Create your family
             </h1>
-            <p className="text-sm text-slate-700 mt-1">
+            <p className="mt-2 text-[15px] text-pp-primary/80">
               You&apos;ll be the parent admin. You can add kids and set up
               tasks on the next screen.
             </p>
@@ -53,11 +53,11 @@ export default async function SignUpPage({
           showHouseholdName={!inviteValid}
         />
 
-        <p className="text-sm text-slate-600 mt-4 text-center">
+        <p className="mt-5 text-center text-[15px] text-pp-primary/80">
           Already have an account?{" "}
           <Link
             href="/sign-in"
-            className="font-semibold text-pp-primary hover:underline"
+            className="font-medium text-pp-accent underline underline-offset-4"
           >
             Sign in
           </Link>

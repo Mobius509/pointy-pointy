@@ -111,6 +111,7 @@ struct StreakInfo: Codable, Identifiable, Hashable {
     let todayDone: Bool
     let nextRewardAt: Int
     let daysToGo: Int
+    let taskIds: [String]? // the tasks that make up the streak
     let week: [StreakDay]?
     let broken: Bool?
 }

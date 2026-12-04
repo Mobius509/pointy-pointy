@@ -40,7 +40,7 @@ const config: Config = {
       fontFamily: {
         kid: ["var(--font-figtree)", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
         sans: [
-          "var(--font-dm-sans)",
+          "var(--font-figtree)",
           "ui-sans-serif",
           "system-ui",
           "-apple-system",

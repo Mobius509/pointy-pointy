@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { KidExtra } from "../../_components/KidExtra";
 import { KidTaskList } from "../../_components/KidTaskList";
 import { loadKidPage } from "../../_lib/kid-page";
+import { streakOf } from "../../_lib/streak-of";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export default async function KidTasksPage({ params }: { params: Promise<{ slug:
   return (
     <div className="space-y-2.5 pt-2">
       <h1 className="px-1 pb-1 text-[28px] font-medium leading-[30px] text-kid-text">Today&apos;s tasks</h1>
-      <KidTaskList slug={slug} items={home.view.items} />
+      <KidTaskList slug={slug} items={home.view.items} streakOf={streakOf(home)} />
       <KidExtra slug={slug} pendingProposals={home.view.pendingProposals} />
     </div>
   );
