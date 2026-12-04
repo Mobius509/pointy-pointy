@@ -14,18 +14,30 @@ const MilestoneInput = z.object({
 });
 
 // Goals with their progress and milestones, as the API returns them.
-async function goalsWhere(db: Db, filter: { kidId?: string; goalId?: string; status?: "active" | "all" }) {
+// Milestones are part of Plus. Without it they're kept, not deleted: a
+// parent still sees them, marked inactive (milestonesActive: false), and
+// they come back when the family is on Plus again; a kid doesn't see them.
+async function goalsWhere(
+  db: Db,
+  filter: { kidId?: string; goalId?: string; status?: "active" | "all" },
+  forKid = false,
+) {
   let q = db.from("goals").select("*, goal_milestones(*)").order("started_at", { ascending: false });
   if (filter.kidId) q = q.eq("kid_id", filter.kidId);
   if (filter.goalId) q = q.eq("id", filter.goalId);
   if (filter.status !== "all") q = q.eq("status", "active");
   const goals = must(await q);
   if (!goals.length) return [];
-  const progress = must(await db.from("goal_progress").select("goal_id, points").in("goal_id", goals.map((g) => g.id)));
-  const pointsOf = new Map(progress.map((p) => [p.goal_id, p.points ?? 0]));
+  const [progress, plan] = await Promise.all([
+    db.from("goal_progress").select("goal_id, points").in("goal_id", goals.map((g) => g.id)),
+    planOf(db, goals[0].household_id),
+  ]);
+  const pointsOf = new Map(must(progress).map((p) => [p.goal_id, p.points ?? 0]));
+  const active = plan.features.milestones;
   return goals.map((g): z.infer<typeof Goal> => {
-    const milestones = g.goal_milestones.map(toMilestone).sort((a, b) => a.points - b.points);
-    const view = goalView(pointsOf.get(g.id) ?? 0, g.target_points, milestones);
+    const all = g.goal_milestones.map(toMilestone).sort((a, b) => a.points - b.points);
+    const milestones = active || !forKid ? all : [];
+    const view = goalView(pointsOf.get(g.id) ?? 0, g.target_points, active ? all : []);
     return {
       id: g.id,
       kidId: g.kid_id,
@@ -38,6 +50,7 @@ async function goalsWhere(db: Db, filter: { kidId?: string; goalId?: string; sta
       points: view.points,
       percent: view.percent,
       milestones,
+      milestonesActive: active,
       next: view.next,
     };
   });
@@ -58,8 +71,8 @@ export const listGoals = endpoint({
   params: z.object({ kidId: Id }),
   query: z.object({ status: z.enum(["active", "all"]).default("active") }),
   response: z.array(Goal),
-  async handler({ db, params, query }) {
-    return goalsWhere(db, { kidId: params.kidId, status: query.status });
+  async handler({ db, caller, params, query }) {
+    return goalsWhere(db, { kidId: params.kidId, status: query.status }, caller.anonymous);
   },
 });
 
@@ -173,12 +186,14 @@ export const updateMilestone = endpoint({
   method: "PATCH",
   path: "/milestones/{milestoneId}",
   tag: "Goals",
-  summary: "Change a milestone",
+  summary: "Change a milestone (Plus)",
   access: "account",
   params: z.object({ milestoneId: Id }),
   body: MilestoneInput.partial(),
   response: Milestone,
   async handler({ db, params, body }) {
+    const m = must(await db.from("goal_milestones").select("household_id").eq("id", params.milestoneId).maybeSingle());
+    upgrade(canAddMilestones((await planOf(db, m.household_id)).features));
     const patch = compact(body);
     return toMilestone(must(await db.from("goal_milestones").update(patch).eq("id", params.milestoneId).select().maybeSingle()));
   },
@@ -188,7 +203,7 @@ export const removeMilestone = endpoint({
   method: "DELETE",
   path: "/milestones/{milestoneId}",
   tag: "Goals",
-  summary: "Remove a milestone",
+  summary: "Remove a milestone (works on any plan)",
   access: "account",
   params: z.object({ milestoneId: Id }),
   response: Ok,

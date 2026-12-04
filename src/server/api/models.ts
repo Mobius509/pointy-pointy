@@ -147,7 +147,8 @@ export const Goal = z
     endedAt: Timestamp.nullable(),
     points: z.number().int().describe("Earned while the goal ran"),
     percent: z.number().int(),
-    milestones: z.array(Milestone),
+    milestones: z.array(Milestone).describe("Without Plus: still listed for parents (inactive), empty for kids"),
+    milestonesActive: z.boolean().describe("false: the family isn't on Plus — milestones are kept but paused"),
     next: z.object({ milestone: Milestone, pointsToGo: z.number().int() }).nullable(),
   })
   .meta({ id: "Goal" });

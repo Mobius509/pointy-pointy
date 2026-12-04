@@ -57,7 +57,10 @@ Replace or fix for a public product:
     in the parent part of the app.
   - Web: Dodo (Form and Function's existing merchant of record), via its
     webhooks. Dodo has no RevenueCat integration, so we write this handler.
-  A subscription bought on either works on both. RevenueCat for the iOS
+  A subscription bought on either works on both.
+  Going back to Free never deletes anything: Plus-only things are paused.
+  Milestones stay on the parent's goal, shown as inactive with a note that
+  they come back with Plus (web and iOS); kids don't see them meanwhile. RevenueCat for the iOS
   side is optional (it saves StoreKit plumbing); decide in phase 7.
 - **Design system.** Tokens (color, type, spacing, radius, motion) in one
   source file, generated into Tailwind and Swift. Components built on the
