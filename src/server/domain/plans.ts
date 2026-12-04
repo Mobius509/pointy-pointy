@@ -17,7 +17,7 @@ export type PlanFeatures = {
 
 export const PLANS: Record<PlanId, PlanFeatures> = {
   free: {
-    maxKids: 2,
+    maxKids: 1,
     maxActiveGoalsPerKid: 1,
     allGames: false,
     allCelebrations: false,
@@ -77,7 +77,7 @@ export type LimitCheck = { ok: true } | { ok: false; reason: string; upgrade: tr
 export function canAddKid(features: PlanFeatures, currentKids: number): LimitCheck {
   return currentKids < features.maxKids
     ? { ok: true }
-    : { ok: false, reason: `Your plan includes ${features.maxKids} kids.`, upgrade: true };
+    : { ok: false, reason: features.maxKids === 1 ? "Your plan includes one kid." : `Your plan includes ${features.maxKids} kids.`, upgrade: true };
 }
 
 export function canAddGoal(features: PlanFeatures, activeGoalsForKid: number): LimitCheck {

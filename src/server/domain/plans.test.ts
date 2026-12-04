@@ -29,8 +29,9 @@ describe("effectivePlan", () => {
 
 describe("limits", () => {
   it("caps kids and goals by plan", () => {
-    expect(canAddKid(PLANS.free, 1)).toEqual({ ok: true });
-    expect(canAddKid(PLANS.free, 2)).toMatchObject({ ok: false, upgrade: true });
+    expect(canAddKid(PLANS.free, 0)).toEqual({ ok: true });
+    expect(canAddKid(PLANS.free, 1)).toMatchObject({ ok: false, reason: "Your plan includes one kid.", upgrade: true });
+    expect(canAddKid(PLANS.plus, 7)).toEqual({ ok: true });
     expect(canAddGoal(PLANS.free, 1)).toMatchObject({ ok: false, reason: "Your plan includes one goal at a time." });
     expect(canAddGoal(PLANS.plus, 1)).toEqual({ ok: true });
   });
