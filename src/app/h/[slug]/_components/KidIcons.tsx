@@ -1,16 +1,7 @@
-// The kid app's icons — the exported set (public/icons), plus a gear drawn
-// to match. All take the current text color, so they follow the kid's
-// palette. The iOS app has the same icons in its asset catalog.
+// The kid app's icons — the exported set (public/icons). All take the
+// current text color, so they follow the kid's palette. The iOS app has the same icons in its asset catalog.
 
 type P = { className?: string };
-
-export function GearIcon({ className }: P) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className={className} fill="currentColor">
-      <path d="M13.9 2.6a1.6 1.6 0 0 0-3.8 0l-.2.9a1.6 1.6 0 0 1-2.2 1l-.8-.4a1.6 1.6 0 0 0-2.7 2.7l.4.8a1.6 1.6 0 0 1-1 2.2l-.9.2a1.6 1.6 0 0 0 0 3.8l.9.2a1.6 1.6 0 0 1 1 2.2l-.4.8a1.6 1.6 0 0 0 2.7 2.7l.8-.4a1.6 1.6 0 0 1 2.2 1l.2.9a1.6 1.6 0 0 0 3.8 0l.2-.9a1.6 1.6 0 0 1 2.2-1l.8.4a1.6 1.6 0 0 0 2.7-2.7l-.4-.8a1.6 1.6 0 0 1 1-2.2l.9-.2a1.6 1.6 0 0 0 0-3.8l-.9-.2a1.6 1.6 0 0 1-1-2.2l.4-.8a1.6 1.6 0 0 0-2.7-2.7l-.8.4a1.6 1.6 0 0 1-2.2-1zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" />
-    </svg>
-  );
-}
 
 // The exported icon set (public/icons): drawn as a mask in the current text
 // color, so they follow the kid's palette (.kid-icon in globals.css).

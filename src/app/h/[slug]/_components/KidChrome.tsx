@@ -1,15 +1,13 @@
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { figtree } from "@/app/fonts";
 import { kidThemeVars } from "@/lib/kid-palette";
 import { KidThemeRoot } from "./KidThemeRoot";
 import { InitialsMenu } from "./InitialsMenu";
 import { KidTabBar } from "./KidTabBar";
-import { GearIcon } from "./KidIcons";
 
 // The kid app's frame: their color (the palette as CSS variables — see
-// src/lib/kid-palette.ts), the Figtree font, the top bar (settings,
-// initials menu) and the floating tab bar. One column, the full width of a
+// src/lib/kid-palette.ts), the Figtree font, the top bar (the initials
+// menu: Settings, Sign out) and the floating tab bar. One column, the full width of a
 // phone and at most 600px wide on a bigger screen. `embedded`: inside the iOS app's
 // web view, which draws its own bars. `preview`: a parent's "Kid view"
 // (look, don't touch).
@@ -41,20 +39,8 @@ export function KidChrome({
       <div className={`mx-auto w-full max-w-[600px] px-4 ${embedded || preview ? "pt-3 pb-6" : "pt-4 pb-40"}`}>
         {!embedded && (
           <header className="flex items-center justify-end gap-3 pb-2" aria-label={householdName}>
-            <div className="relative z-10 flex items-center gap-2 shrink-0">
-              {preview ? (
-                <span className="grid size-10 place-items-center rounded-full bg-kid-chip text-kid-strong">
-                  <GearIcon className="size-5" />
-                </span>
-              ) : (
-                <Link
-                  href={`/h/${slug}/settings`}
-                  aria-label="Settings"
-                  className="grid size-10 place-items-center rounded-full bg-kid-chip text-kid-strong transition active:scale-95"
-                >
-                  <GearIcon className="size-5" />
-                </Link>
-              )}
+            {/* The initials menu: Settings and Sign out. */}
+            <div className="relative z-10 shrink-0">
               <InitialsMenu slug={slug} initials={initials} disabled={preview} />
             </div>
           </header>
