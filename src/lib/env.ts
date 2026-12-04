@@ -10,6 +10,9 @@ const schema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   KID_TOKEN_SECRET: z.string().min(32, "should be at least 32 characters"),
   CRON_SECRET: z.string().min(16).optional(),
+  // Error reports (optional: off without it). Not a secret.
+  NEXT_PUBLIC_SENTRY_DSN: z.url().optional(),
+  SENTRY_AUTH_TOKEN: z.string().min(1).optional(),
   // Web push (optional: no push without them).
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().min(1).optional(),
   VAPID_PRIVATE_KEY: z.string().min(1).optional(),
