@@ -58,12 +58,12 @@ select lives_ok(
 select throws_ok(
   $$insert into public.tasks (household_id, name, points) values ('22222222-2222-2222-2222-222222222222', 'Sneaky', 2)$$,
   '42501', null, 'parent A cannot add a task to family B');
-select is(
-  (with u as (update public.households set name = 'Hacked' where id = '22222222-2222-2222-2222-222222222222' returning 1) select count(*)::int from u),
-  0, 'parent A cannot rename family B');
-select is(
-  (with d as (delete from public.kids where id = 'bbbb0000-0000-0000-0000-000000000001' returning 1) select count(*)::int from d),
-  0, 'parent A cannot remove family B''s kid');
+select is_empty(
+  $$update public.households set name = 'Hacked' where id = '22222222-2222-2222-2222-222222222222' returning 1$$,
+  'parent A cannot rename family B');
+select is_empty(
+  $$delete from public.kids where id = 'bbbb0000-0000-0000-0000-000000000001' returning 1$$,
+  'parent A cannot remove family B''s kid');
 select throws_ok(
   $$insert into public.goals (household_id, kid_id, name, target_points) values ('11111111-1111-1111-1111-111111111111', 'bbbb0000-0000-0000-0000-000000000001', 'Mixed up', 100)$$,
   '23503', null, 'a goal can''t mix family A with family B''s kid');
@@ -126,9 +126,9 @@ select throws_ok(
 select throws_ok(
   $$insert into public.tasks (household_id, name, points) values ('11111111-1111-1111-1111-111111111111', 'Free candy', 1000)$$,
   '42501', null, 'the device can''t add tasks');
-select is(
-  (with u as (update public.kids set name = 'Renamed' returning 1) select count(*)::int from u),
-  0, 'the device can''t edit kids');
+select is_empty(
+  $$update public.kids set name = 'Renamed' returning 1$$,
+  'the device can''t edit kids');
 select throws_ok($$select public.create_household('Kid family', 'UTC')$$, '42501', null, 'a kid device can''t create a family');
 select lives_ok(
   $$insert into public.game_scores (household_id, game, score, kid_id, initials) values ('11111111-1111-1111-1111-111111111111', 'worm', 21, 'aaaa0000-0000-0000-0000-000000000001', 'AV')$$,
