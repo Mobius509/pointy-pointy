@@ -84,8 +84,9 @@ Replace or fix for a public product:
    (placeholder tokens until then).
 4. **Web app** — onboarding, parent app, kid app, settings; celebrations
    and games ported.
-5. **iOS app** — rebuilt on `/api/v1` and the shared tokens; native
-   celebrations/games as they're ready.
+5. **iOS app** — fully native SwiftUI, rebuilt on `/api/v1` and the shared
+   tokens. Every screen, celebration and game is native — no web views.
+   Each feature is built and settled on web first, then brought over.
 6. **Public-release requirements** — COPPA-minded data (kids: first name +
    avatar only), parental consent at sign-up, privacy policy + terms,
    in-app account deletion and data export, accessibility (WCAG AA),

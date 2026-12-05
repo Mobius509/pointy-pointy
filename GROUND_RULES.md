@@ -24,11 +24,14 @@ fix, rule or piece of copy that changes on one should change on the other.
 
 ### Agreed deviations
 
-- **Celebrations and mini games on iOS run the web versions** (2026-10-02).
-  The iOS app shows the web celebration (`/h/<slug>/celebrate`) and arcade
-  (`/h/<slug>/arcade`) in a signed-in web view (`WebPlayView`, via
-  `/api/v2/kid/web-session`) until native versions are built. Goal: native
-  parity later.
+- **Celebrations and mini games on iOS run the web versions** (2026-10-02) —
+  live app only. The live iOS app shows the web celebration
+  (`/h/<slug>/celebrate`) and arcade (`/h/<slug>/arcade`) in a signed-in web
+  view (`WebPlayView`, via `/api/v2/kid/web-session`).
+- **The overhaul is fully native on iOS** (2026-12-04). No web views:
+  screens, celebrations and games are all SwiftUI. Features are built and
+  settled on web first, then brought over to iOS; until a feature is ported,
+  say so plainly as the iOS follow-up.
 
 ## 2. Live and in-progress work stay on separate branches
 
