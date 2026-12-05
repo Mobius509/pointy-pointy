@@ -15,8 +15,9 @@ cutover.
 
 ## Where we're starting from
 
-Keep: Next.js + Supabase, server-side game rules, the celebrations, mini
-games and art.
+Keep: Next.js + Supabase, server-side game rules, the celebrations and art.
+The current mini games are prototypes: they're rebuilt from scratch with more
+refinement, using the old ones only as reference.
 
 Replace or fix for a public product:
 
@@ -83,7 +84,7 @@ Replace or fix for a public product:
 3. **Design system** — tokens + component library, waiting on your designs
    (placeholder tokens until then).
 4. **Web app** — onboarding, parent app, kid app, settings; celebrations
-   and games ported.
+   ported; mini games rebuilt from scratch.
 5. **iOS app** — fully native SwiftUI, rebuilt on `/api/v1` and the shared
    tokens. Every screen, celebration and game is native — no web views.
    Each feature is built and settled on web first, then brought over.
