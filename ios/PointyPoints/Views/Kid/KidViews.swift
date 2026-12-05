@@ -91,7 +91,8 @@ struct WhoIsPlaying: View {
 
     var body: some View {
         VStack(spacing: DS.Space.s6) {
-            HStack(spacing: DS.Space.s4) {
+            // Wraps like the web's flex-wrap row: up to 8 kids on Plus.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: DS.Space.s4)], spacing: DS.Space.s4) {
                 ForEach(kids) { k in
                     Button {
                         picked = k
@@ -132,15 +133,21 @@ struct KidTabs: View {
     let kid: API.HouseholdDetail.Kid
     let reload: () async -> Void
 
+    enum Tab { case stats, tasks, arcade }
+    @State private var tab = Tab.stats
+
     var body: some View {
-        TabView {
-            NavigationStack { KidStatsView(detail: detail, kid: kid) }
+        TabView(selection: $tab) {
+            NavigationStack { KidStatsView(detail: detail, kid: kid, open: { tab = $0 }) }
                 .tabItem { Label("Stats", systemImage: "star") }
+                .tag(Tab.stats)
             NavigationStack { KidTasksView(detail: detail, kid: kid) }
                 .tabItem { Label("Tasks", systemImage: "checklist") }
+                .tag(Tab.tasks)
             if detail.plan.features.games {
                 NavigationStack { ArcadeView(kid: kid) }
                     .tabItem { Label("Arcade", systemImage: "gamecontroller") }
+                    .tag(Tab.arcade)
             }
         }
     }
@@ -163,6 +170,8 @@ private struct NotMeButton: View {
 struct KidStatsView: View {
     let detail: API.HouseholdDetail
     let kid: API.HouseholdDetail.Kid
+    /// Switches tab, like the web's links to /kid/tasks and /kid/arcade.
+    var open: (KidTabs.Tab) -> Void = { _ in }
     @Environment(AppState.self) private var state
 
     struct Data {
@@ -190,8 +199,8 @@ struct KidStatsView: View {
             } trailing: {
                 if let goal = data.goal { goalCard(goal) }
                 if let tickets = data.tickets {
-                    NavigationLink {
-                        ArcadeView(kid: kid)
+                    Button {
+                        open(.arcade)
                     } label: {
                         Card {
                             HStack {
@@ -219,8 +228,8 @@ struct KidStatsView: View {
                     .font(.ds(DS.FontSize.sm))
             }
             if !streak.run.todayDone && !streak.run.restDay {
-                NavigationLink("\(streak.run.todayToGo) task\(streak.run.todayToGo == 1 ? "" : "s") left today") {
-                    KidTasksView(detail: detail, kid: kid)
+                Button("\(streak.run.todayToGo) task\(streak.run.todayToGo == 1 ? "" : "s") left today") {
+                    open(.tasks)
                 }
                 .buttonStyle(.ds(full: true))
                 .padding(.top, DS.Space.s3)
