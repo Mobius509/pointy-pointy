@@ -21,7 +21,7 @@ export default async function Activity() {
     <>
       <PageHeader title="Activity" />
       {rows.length === 0 && <p className="text-ds-sm text-ds-text-muted">Nothing yet — approvals and bonuses show up here.</p>}
-      <div className="flex flex-col gap-4">
+      <div className="flex max-w-3xl flex-col gap-4">
         {[...days].map(([day, list]) => (
           <Card key={day}>
             <h2 className="mb-1 text-ds-xs font-bold uppercase tracking-wider text-ds-text-muted">{day}</h2>

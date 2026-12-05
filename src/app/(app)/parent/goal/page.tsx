@@ -20,8 +20,8 @@ export default async function Goal() {
           const active = goals[i].filter((g) => g.status === "active");
           const past = goals[i].filter((g) => g.status !== "active");
           return (
-            <section key={kid.id} aria-label={kid.name} className="flex flex-col gap-3">
-              {detail.kids.length > 1 && <h2 className="text-ds-xl font-bold">{kid.name}</h2>}
+            <section key={kid.id} aria-label={kid.name} className="grid items-start gap-4 md:grid-cols-2">
+              {detail.kids.length > 1 && <h2 className="text-ds-xl font-bold md:col-span-2">{kid.name}</h2>}
               {active.map((g) => (
                 <Card key={g.id} className="flex flex-col gap-3">
                   <CardTitle>{g.name}</CardTitle>

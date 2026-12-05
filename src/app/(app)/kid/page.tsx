@@ -2,9 +2,8 @@ import Link from "next/link";
 import { Avatar, Button, Card, CardTitle, Chip, PageHeader, ProgressBar } from "@/ui";
 import { call } from "@/server/api/call";
 import { kidContext } from "./kid-context";
-import { KidTabs } from "./KidTabs";
+import { KidNav } from "./KidNav";
 import { WhoIsPlaying } from "./WhoIsPlaying";
-import { switchKid } from "./actions";
 
 export const metadata = { title: "Pointy Points" };
 
@@ -12,9 +11,15 @@ export default async function KidHome() {
   const { detail, kid } = await kidContext();
   if (!kid)
     return (
-      <main className="mx-auto max-w-ds-content px-5 pb-10">
+      <main className="mx-auto max-w-ds-form px-6 pb-10">
         <PageHeader title="Who's playing?" />
-        <WhoIsPlaying kids={detail.kids.map((k) => ({ id: k.id, name: k.name, hasPin: k.hasPin }))} />
+        <WhoIsPlaying
+          kids={detail.kids.map((k) => ({
+            id: k.id,
+            name: k.name,
+            hasPin: k.hasPin,
+          }))}
+        />
       </main>
     );
 
@@ -28,15 +33,9 @@ export default async function KidHome() {
 
   return (
     <>
-      <main className="mx-auto flex max-w-ds-content flex-col gap-4 px-5 pb-28">
-        <div className="flex justify-end pt-4">
-          <form action={switchKid}>
-            <button type="submit" className="min-h-ds-tap rounded-ds-pill bg-ds-primary px-4 text-ds-sm font-bold text-ds-on-primary">
-              Not {kid.name}?
-            </button>
-          </form>
-        </div>
-        <Card className="flex items-center gap-4">
+      <KidNav arcade={detail.plan.features.games} kidName={kid.name} />
+      <main className="mx-auto grid max-w-ds-content items-start gap-4 px-6 pb-16 pt-6 md:grid-cols-2">
+        <Card className="flex items-center gap-4 md:col-span-2">
           <Avatar name={kid.name} size={64} />
           <div className="flex-1">
             <h1 className="text-ds-2xl font-bold">Hi {kid.name}!</h1>
@@ -59,7 +58,8 @@ export default async function KidHome() {
             )}
             {!streak.run.todayDone && !streak.run.restDay && (
               <Button href="/kid/tasks" full className="mt-3">
-                {streak.run.todayToGo} task{streak.run.todayToGo === 1 ? "" : "s"} left today
+                {streak.run.todayToGo} task
+                {streak.run.todayToGo === 1 ? "" : "s"} left today
               </Button>
             )}
           </Card>
@@ -67,7 +67,10 @@ export default async function KidHome() {
 
         {goal && (
           <Card className="flex flex-col gap-3">
-            <div aria-hidden className="mx-auto flex size-44 flex-col items-center justify-center rounded-full border-[16px] border-ds-line">
+            <div
+              aria-hidden
+              className="mx-auto flex size-44 flex-col items-center justify-center rounded-full border-[16px] border-ds-line"
+            >
               <span className="text-ds-3xl font-bold tabular-nums">{goal.points}</span>
               <span className="text-ds-xs text-ds-text-muted">points</span>
             </div>
@@ -75,7 +78,11 @@ export default async function KidHome() {
               {goal.percent}% towards {goal.name}
             </p>
             <ProgressBar value={goal.points} max={goal.targetPoints} label={`${goal.name}: ${goal.percent}%`} />
-            {goal.next && <p className="text-center text-ds-sm text-ds-text-muted">Next: {goal.next.milestone.name} — {goal.next.pointsToGo} to go</p>}
+            {goal.next && (
+              <p className="text-center text-ds-sm text-ds-text-muted">
+                Next: {goal.next.milestone.name} — {goal.next.pointsToGo} to go
+              </p>
+            )}
           </Card>
         )}
 
@@ -88,7 +95,6 @@ export default async function KidHome() {
           </Link>
         )}
       </main>
-      <KidTabs arcade={detail.plan.features.games} />
     </>
   );
 }

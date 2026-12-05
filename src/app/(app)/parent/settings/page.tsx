@@ -15,7 +15,7 @@ export default async function Settings() {
   return (
     <>
       <PageHeader title="Settings" />
-      <div className="flex flex-col gap-3">
+      <div className="grid items-start gap-4 md:grid-cols-2">
         <Card>
           <CardTitle aside={detail.kids.length < plan.features.maxKids && <Button href="/parent/setup" size="sm" variant="secondary">Add a kid</Button>}>
             Kids

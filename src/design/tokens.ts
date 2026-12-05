@@ -31,7 +31,7 @@ export const tokens = {
     size: { xs: "12px", sm: "13px", md: "15px", lg: "17px", xl: "21px", "2xl": "26px", "3xl": "32px" },
     weight: { regular: "400", medium: "500", bold: "700" },
   },
-  size: { tap: "44px", content: "600px" }, // minimum touch target; max content width
+  size: { tap: "44px", content: "1200px", form: "560px" }, // minimum touch target; page width; width of forms and single-column screens
   motion: { fast: "120ms", base: "200ms", slow: "400ms", ease: "cubic-bezier(.2,.8,.2,1)" },
 } as const;
 

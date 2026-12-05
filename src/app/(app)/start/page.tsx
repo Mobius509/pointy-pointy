@@ -4,7 +4,7 @@ export const metadata = { title: "Welcome — Pointy Points" };
 
 export default function Start() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-ds-content flex-col gap-6 px-5 pb-10 pt-16">
+    <main className="mx-auto flex min-h-dvh max-w-ds-form flex-col gap-6 px-6 pb-10 pt-16">
       <div aria-hidden className="flex h-52 items-center justify-center rounded-ds-xl bg-ds-muted text-ds-sm text-ds-text-muted">
         Illustration
       </div>

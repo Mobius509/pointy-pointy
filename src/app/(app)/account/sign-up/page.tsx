@@ -5,7 +5,7 @@ export const metadata = { title: "Create your account — Pointy Points" };
 
 export default function SignUp() {
   return (
-    <main className="mx-auto max-w-ds-content px-5 pb-10">
+    <main className="mx-auto max-w-ds-form px-6 pb-10">
       <PageHeader title="Create your account" back="/start" />
       <SignUpForm />
     </main>

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Card, CardTitle, PageHeader } from "@/ui";
 import { call } from "@/server/api/call";
 import { kidContext } from "../kid-context";
-import { KidTabs } from "../KidTabs";
+import { KidNav } from "../KidNav";
 
 export const metadata = { title: "Arcade — Pointy Points" };
 
@@ -13,8 +13,11 @@ export default async function Arcade() {
   const { tickets } = await call("getTickets", { params: { kidId: kid.id } });
   return (
     <>
-      <main className="mx-auto flex max-w-ds-content flex-col gap-3 px-5 pb-28">
-        <PageHeader title="Arcade" />
+      <KidNav arcade kidName={kid.name} />
+      <main className="mx-auto grid max-w-ds-content items-start gap-4 px-6 pb-16 md:grid-cols-2">
+        <div className="md:col-span-2">
+          <PageHeader title="Arcade" />
+        </div>
         <Card>
           <CardTitle>Arcade tickets: {tickets}</CardTitle>
           <p className="text-ds-sm text-ds-text-muted">Every streak reward gives you a ticket. Each ticket is one play.</p>
@@ -23,7 +26,6 @@ export default async function Arcade() {
           <p className="text-ds-sm text-ds-text-muted">The games come over from today&apos;s app next.</p>
         </Card>
       </main>
-      <KidTabs arcade />
     </>
   );
 }

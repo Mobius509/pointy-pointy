@@ -8,11 +8,11 @@ export const metadata = { title: "Kid view — Pointy Points" };
 export default async function KidView() {
   await parentHousehold();
   return (
-    <>
+    <div className="mx-auto max-w-ds-form">
       <PageHeader title="Kid view" back="/parent" />
       <Card muted>
         <p className="text-ds-sm text-ds-text-muted">Coming next: the kid&apos;s Stats, Tasks and Arcade, with the buttons switched off.</p>
       </Card>
-    </>
+    </div>
   );
 }

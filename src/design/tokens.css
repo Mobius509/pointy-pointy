@@ -40,7 +40,8 @@
   --ds-font-weight-medium: 500;
   --ds-font-weight-bold: 700;
   --ds-size-tap: 44px;
-  --ds-size-content: 600px;
+  --ds-size-content: 1200px;
+  --ds-size-form: 560px;
   --ds-motion-fast: 120ms;
   --ds-motion-base: 200ms;
   --ds-motion-slow: 400ms;

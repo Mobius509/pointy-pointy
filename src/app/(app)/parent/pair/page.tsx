@@ -7,7 +7,7 @@ export const metadata = { title: "Pair a kid's device — Pointy Points" };
 export default async function Pair() {
   await parentHousehold();
   return (
-    <>
+    <div className="mx-auto max-w-ds-form">
       <PageHeader title="Pair a kid's device" back="/parent/settings" />
       <div className="flex flex-col gap-5">
         <p className="text-ds-md text-ds-text-muted">
@@ -18,6 +18,6 @@ export default async function Pair() {
           Done
         </Button>
       </div>
-    </>
+    </div>
   );
 }

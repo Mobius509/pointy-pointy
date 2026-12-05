@@ -6,7 +6,7 @@ export const metadata = { title: "Join your family — Pointy Points" };
 
 export default function Join() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-ds-content flex-col px-5 pb-10">
+    <main className="mx-auto flex min-h-dvh max-w-ds-form flex-col px-6 pb-10">
       <PageHeader title="Join your family" back="/start" />
       <div aria-hidden className="mb-6 flex h-40 items-center justify-center rounded-ds-xl bg-ds-muted text-ds-sm text-ds-text-muted">
         Friendly illustration
