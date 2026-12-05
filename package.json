@@ -11,8 +11,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:db": "supabase test db",
+    "ios:env": "node scripts/ios-env.mjs",
     "design:tokens": "UPDATE_TOKENS=1 vitest run src/design/tokens.test.ts",
-    "api:spec": "UPDATE_OPENAPI=1 vitest run src/server/api/openapi.test.ts",
+    "api:spec": "UPDATE_OPENAPI=1 vitest run src/server/api/openapi.test.ts && UPDATE_OPENAPI=1 vitest run src/server/api/swift.test.ts",
     "db:types": "supabase gen types typescript --remote --schema public > src/server/db/types.ts",
     "check": "npm run typecheck && npm run lint && npm run test"
   },

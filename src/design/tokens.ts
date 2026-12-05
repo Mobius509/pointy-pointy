@@ -1,7 +1,7 @@
 // The design tokens — every colour, size, radius and motion value the new
 // app uses, in one place. Web gets them as CSS variables (tokens.css,
-// generated: `npm run design:tokens`); iOS will get a generated Swift file
-// from the same source. Components use tokens, never raw values, so the
+// generated: `npm run design:tokens`); iOS gets a generated Swift file from
+// the same source (ios/PointyPoints/Design/Tokens.generated.swift). Components use tokens, never raw values, so the
 // real designs change this file, not the pages.
 //
 // PLACEHOLDER: grey-box values until the designs arrive.
@@ -50,4 +50,52 @@ export function tokensCss(): string {
   };
   walk(tokens as unknown as Tree, []);
   return `/* Generated from src/design/tokens.ts — don't edit; run \`npm run design:tokens\`. */\n:root {\n${lines.join("\n")}\n}\n`;
+}
+
+// tokens → Swift (`DS.Color.page`, `DS.Radius.md` …) for the iOS app.
+export function tokensSwift(): string {
+  const name = (k: string) => {
+    const c = k.replace(/-([a-z])/g, (_, x: string) => x.toUpperCase());
+    return /^[0-9]/.test(c) ? `s${c}` : c === "2xl" ? "xxl" : c === "3xl" ? "xxxl" : c;
+  };
+  const px = (v: string) => Number(v.replace("px", ""));
+  const color = (hex: string) => {
+    const n = parseInt(hex.slice(1), 16);
+    const c = (s: number) => (((n >> s) & 255) / 255).toFixed(3);
+    return `SwiftUI.Color(red: ${c(16)}, green: ${c(8)}, blue: ${c(0)})`;
+  };
+  const group = (title: string, entries: string[]) => `    enum ${title} {\n${entries.map((e) => `        ${e}`).join("\n")}\n    }`;
+  const nums = (o: Record<string, string>) => Object.entries(o).map(([k, v]) => `static let ${name(k)}: CGFloat = ${px(v)}`);
+  const sizeName = (k: string) => (k === "2xl" ? "xxl" : k === "3xl" ? "xxxl" : k);
+  // The first layer of the shadow: "x y blur rgba(0, 0, 0, a)".
+  const shadow = tokens.shadow.float.match(/^(-?\d+)p?x? (-?\d+)px (\d+)px rgba\(0, 0, 0, ([\d.]+)\)/);
+  const blocks = [
+    group(
+      "Color",
+      Object.entries(tokens.color).map(([k, v]) => `static let ${k} = ${color(v)}`),
+    ),
+    group("Radius", nums(tokens.radius)),
+    group("Space", nums(tokens.space)),
+    group("FontSize", Object.entries(tokens.font.size).map(([k, v]) => `static let ${sizeName(k)}: CGFloat = ${px(v)}`)),
+    group("Size", nums(tokens.size)),
+    group(
+      "Motion",
+      Object.entries(tokens.motion)
+        .filter(([, v]) => v.endsWith("ms"))
+        .map(([k, v]) => `static let ${k}: Double = ${Number(v.replace("ms", "")) / 1000}`),
+    ),
+    group(
+      "Shadow",
+      shadow
+        ? [
+            `/// ${tokens.shadow.float}`,
+            `static let floatColor = SwiftUI.Color.black.opacity(${shadow[4]})`,
+            `static let floatRadius: CGFloat = ${Number(shadow[3]) / 2}`,
+            `static let floatY: CGFloat = ${shadow[2]}`,
+          ]
+        : [],
+    ),
+    group("Font", [`/// Bundled (ios/PointyPoints/Fonts); the web uses the same.`, `static let family = "Figtree"`]),
+  ];
+  return `// Generated from src/design/tokens.ts — don't edit; run \`npm run design:tokens\`.\n\nimport SwiftUI\n\nenum DS {\n${blocks.join("\n\n")}\n}\n`;
 }

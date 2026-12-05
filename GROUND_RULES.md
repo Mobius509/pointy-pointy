@@ -32,6 +32,11 @@ fix, rule or piece of copy that changes on one should change on the other.
   screens, celebrations and games are all SwiftUI. Features are built and
   settled on web first, then brought over to iOS; until a feature is ported,
   say so plainly as the iOS follow-up.
+- **iOS navigation is the native tab bar** (2026-12-05). Web uses the
+  floating top bar (hamburger on phones); iOS uses a SwiftUI `TabView` with
+  the same sections in the same order (parent: Review, Tasks, Goal,
+  Activity, Settings; kid: Stats, Tasks, Arcade). Two-column web layouts
+  become two columns on iPad and one on iPhone.
 
 ## 2. Live and in-progress work stay on separate branches
 

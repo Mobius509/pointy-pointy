@@ -9,3 +9,6 @@ dist
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# iOS: generated per machine by `npm run ios:env`
+ios/PointyPoints/Env.plist
