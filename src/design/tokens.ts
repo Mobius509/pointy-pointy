@@ -25,6 +25,7 @@ export const tokens = {
     dangerSoft: "#F7E1E1",
   },
   radius: { sm: "8px", md: "12px", lg: "16px", xl: "24px", pill: "999px" },
+  shadow: { float: "0 6px 24px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06)" }, // floating bars and menus
   space: { 1: "4px", 2: "8px", 3: "12px", 4: "16px", 5: "20px", 6: "24px", 8: "32px", 10: "40px" },
   font: {
     family: "var(--font-figtree), ui-sans-serif, system-ui, -apple-system, sans-serif",

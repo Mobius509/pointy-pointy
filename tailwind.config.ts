@@ -73,6 +73,7 @@ const config: Config = {
       },
       minHeight: { "ds-tap": "var(--ds-size-tap)" },
       minWidth: { "ds-tap": "var(--ds-size-tap)" },
+      boxShadow: { "ds-float": "var(--ds-shadow-float)" },
       maxWidth: { "ds-content": "var(--ds-size-content)", "ds-form": "var(--ds-size-form)" },
       fontFamily: {
         kid: ["var(--font-figtree)", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
