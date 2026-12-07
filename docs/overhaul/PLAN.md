@@ -126,6 +126,14 @@ ticket — then the count starts again. Yearly price: not set yet.
 - **The admin key** is used in one place so far: granting streak rewards
   (`src/server/services/streaks.ts`), so a family can't award its own.
   Later: billing webhooks, cron jobs, account deletion. Nothing else.
+- **Phase 4 (web), so far** — parent and kid apps; sign in with Google /
+  Apple; streak calendar and streak editing; Kid view; Settings (kids,
+  devices, family, parents and invites, notifications, celebrations);
+  push reminders (`/api/cron/kid-reminders`, needs this deployment's own
+  VAPID keys); the confetti celebration; the arcade with Worm (rebuilt,
+  rules in `src/games/worm/engine.ts`). iOS follow-up for all of these.
+- **The admin key** is also used to send notifications
+  (`src/server/services/push.ts`): reading a family's push subscriptions.
 - **Still to do in the API:** rate limits (PINs are already locked after 5
   tries in the database; request limits come with Upstash in phase 6),
   push subscriptions, account deletion/export (phase 6), billing (phase 7).
