@@ -146,9 +146,9 @@ select is_empty(
   $$update public.kids set name = 'Renamed' returning 1$$,
   'the device can''t edit kids');
 select throws_ok($$select public.create_household('Kid family', 'UTC')$$, '42501', null, 'a kid device can''t create a family');
-select lives_ok(
+select throws_ok(
   $$insert into public.game_scores (household_id, game, score, kid_id, initials) values ('11111111-1111-1111-1111-111111111111', 'worm', 21, 'aaaa0000-0000-0000-0000-000000000001', 'AV')$$,
-  'the device can post its kid''s score');
+  '42501', null, 'the device can''t post a score without a ticket (030 posts one with)');
 
 -- ---------------------------------------------------------------------------
 -- A revoked device, a stranger, and nobody signed in
