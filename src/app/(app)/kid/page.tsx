@@ -1,4 +1,6 @@
 import { PageHeader } from "@/ui";
+import { call } from "@/server/api/call";
+import { Celebrate } from "./Celebrate";
 import { kidContext } from "./kid-context";
 import { KidNav } from "./KidNav";
 import { WhoIsPlaying } from "./WhoIsPlaying";
@@ -17,8 +19,18 @@ export default async function KidHome({ searchParams }: { searchParams: Promise<
     );
 
   const { month } = await searchParams;
+  const celebration = await call("getCelebration", { params: { kidId: kid.id } });
   return (
     <>
+      {celebration && (
+        <Celebrate
+          kidName={kid.name}
+          celebration={celebration.celebration}
+          points={celebration.points}
+          items={celebration.items}
+          through={celebration.through}
+        />
+      )}
       <KidNav arcade={detail.plan.features.games} kidName={kid.name} />
       <main className="mx-auto max-w-ds-content px-6 pb-16 pt-6">
         <StatsScreen detail={detail} kid={kid} month={validMonth(month)} base="/kid" />

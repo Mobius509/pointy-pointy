@@ -255,6 +255,14 @@ select lives_ok(
 select is((select count(*)::int from public.push_subscriptions where endpoint = 'https://push.example/1'), 1, '…one row per endpoint');
 
 -- ---------------------------------------------------------------------------
+-- Celebrations: the device marks Ava's as seen; family B can't.
+set local request.jwt.claims to '{"sub":"d0000000-0000-0000-0000-00000000000d","role":"authenticated","is_anonymous":true}';
+select lives_ok($$select public.mark_celebrated('aaaa0000-0000-0000-0000-000000000001', now() + interval '1 day')$$, 'the kid''s device marks the celebration seen');
+select ok((select celebrated_through <= now() from public.kids where id = 'aaaa0000-0000-0000-0000-000000000001'), '…never past now');
+set local request.jwt.claims to '{"sub":"b0000000-0000-0000-0000-00000000000b","role":"authenticated","is_anonymous":false}';
+select throws_ok($$select public.mark_celebrated('aaaa0000-0000-0000-0000-000000000001', now())$$, 'P0002', null, 'parent B can''t touch family A''s kid');
+
+-- ---------------------------------------------------------------------------
 -- Signed out: no functions, no progress.
 reset role;
 set local role anon;

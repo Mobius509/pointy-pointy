@@ -6,6 +6,21 @@ import Foundation
 enum API {}
 
 extension API {
+    struct Celebration: Codable, Hashable, Sendable {
+        /// Which one to play, e.g. confetti
+        var celebration: String
+        /// Points earned since the last celebration
+        var points: Int
+        /// What they were for (latest first, up to 5)
+        var items: [Item]
+        /// Pass back to markCelebrated once it's played
+        var through: String
+        struct Item: Codable, Hashable, Sendable {
+            var label: String
+            var amount: Int
+        }
+    }
+
     struct Code: Codable, Hashable, Sendable {
         var code: String
         var expiresAt: String
@@ -647,6 +662,11 @@ extension API {
         /// Devices it reached
         var delivered: Int
     }
+
+    struct MarkCelebratedBody: Codable, Hashable, Sendable {
+        /// From getCelebration
+        var through: String
+    }
 }
 
 extension APIClient {
@@ -928,5 +948,15 @@ extension APIClient {
     /// Send a kid's reminder to their devices now, to check it works
     func testReminder(kidId: String) async throws -> API.TestReminderResult {
         try await send("POST", "/api/v1/kids/\(kidId)/reminders/test", body: API.Empty())
+    }
+
+    /// Points to celebrate since the kid last saw a celebration (null: nothing new)
+    func getCelebration(kidId: String) async throws -> API.Celebration? {
+        try await send("GET", "/api/v1/kids/\(kidId)/celebration")
+    }
+
+    /// The celebration has played: don't show these points again
+    func markCelebrated(kidId: String, _ body: API.MarkCelebratedBody) async throws -> API.Ok {
+        try await send("POST", "/api/v1/kids/\(kidId)/celebration/seen", body: body)
     }
 }

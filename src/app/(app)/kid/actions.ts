@@ -96,3 +96,8 @@ export async function saveScore(ticketId: string, game: string, score: number) {
     top: top.ok ? top.data : [],
   };
 }
+
+// The celebration has played: don't show those points again.
+export async function celebrated(through: string) {
+  await attempt("markCelebrated", { params: { kidId: await kid() }, body: { through } });
+}

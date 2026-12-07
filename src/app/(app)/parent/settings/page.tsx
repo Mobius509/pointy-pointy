@@ -4,6 +4,8 @@ import { parentHousehold } from "@/server/session";
 import { signOut } from "../../account/actions";
 import { ActionForm } from "../ActionForm";
 import { removeKidForGood, removeParent, unpairDevice, updateFamily, updateKidSettings, updateMyName } from "../actions";
+import { CELEBRATIONS, availableCelebrations } from "@/server/domain/celebrations";
+import { CelebrationPreview } from "./CelebrationPreview";
 import { InviteCode } from "./InviteCode";
 import { NotificationsCard } from "./NotificationsCard";
 
@@ -103,6 +105,23 @@ export default async function Settings() {
                 ))}
               </ul>
             )}
+          </Card>
+
+          <Card>
+            <CardTitle>Celebrations</CardTitle>
+            <p className="mb-2 text-ds-sm text-ds-text-muted">When you approve points, the kid sees one of these next time they open the app.</p>
+            <ul className="text-ds-sm">
+              {CELEBRATIONS.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-3 border-b border-ds-line py-2 last:border-0">
+                  <span>
+                    {c.name}
+                    {!availableCelebrations(plan.features).includes(c.id) && <Chip className="ml-2">Plus</Chip>}
+                  </span>
+                  <CelebrationPreview id={c.id} kidName={detail.kids[0]?.name ?? "Sam"} />
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-ds-xs text-ds-text-muted">More celebrations are on the way.</p>
           </Card>
 
           <NotificationsCard householdId={household.id} kids={detail.kids} />

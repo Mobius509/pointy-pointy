@@ -579,6 +579,7 @@ export type Database = {
           hue: number | null
           id: string
           initials: string | null
+          celebrated_through: string
           last_reminded_on: string | null
           name: string
           reminder_time: string | null
@@ -594,6 +595,7 @@ export type Database = {
           hue?: number | null
           id?: string
           initials?: string | null
+          celebrated_through?: string
           last_reminded_on?: string | null
           name: string
           reminder_time?: string | null
@@ -608,6 +610,7 @@ export type Database = {
           hue?: number | null
           id?: string
           initials?: string | null
+          celebrated_through?: string
           last_reminded_on?: string | null
           name?: string
           reminder_time?: string | null
@@ -1219,6 +1222,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      mark_celebrated: {
+        Args: { kid_id: string; through: string }
+        Returns: undefined
       }
       register_push: {
         Args: { endpoint: string; household_id: string; keys?: Json; kid_id?: string; platform: string }
