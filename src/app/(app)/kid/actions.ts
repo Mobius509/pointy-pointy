@@ -72,3 +72,27 @@ export async function suggest(_: KidState, form: FormData): Promise<KidState> {
   revalidatePath("/kid/tasks");
   return r.ok ? undefined : { error: r.message };
 }
+
+// Spend a ticket: the server picks the game (or takes the kid's pick, once
+// they're allowed), then off to play it.
+export async function playGame(_: KidState, form: FormData): Promise<KidState> {
+  const game = s(form, "game") || undefined;
+  const r = await attempt("play", { params: { kidId: await kid() }, body: { game } });
+  if (!r.ok) return { error: r.message };
+  revalidatePath("/kid/arcade");
+  redirect(`/kid/arcade/play/${r.data.ticketId}?game=${r.data.game}`);
+}
+
+// The score from a ticket's game, and the family's top five after it.
+export async function saveScore(ticketId: string, game: string, score: number) {
+  const kidId = await kid();
+  const { household } = await deviceSession();
+  const r = await attempt("postScore", { params: { householdId: household.id, game }, body: { score, kidId, ticketId } });
+  const top = await attempt("topScores", { params: { householdId: household.id, game }, query: { limit: 5 } });
+  revalidatePath("/kid/arcade");
+  return {
+    error: r.ok ? undefined : r.message,
+    savedId: r.ok ? r.data.id : null,
+    top: top.ok ? top.data : [],
+  };
+}

@@ -10,3 +10,4 @@ export { PageHeader } from "./PageHeader";
 export { ProgressBar } from "./ProgressBar";
 export { SubmitButton } from "./SubmitButton";
 export { cx } from "./cx";
+export { StreakCalendar, monthTitle, shiftMonth, type CalendarDay } from "./StreakCalendar";

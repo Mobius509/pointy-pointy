@@ -248,6 +248,7 @@ export type Database = {
           initials: string | null
           kid_id: string | null
           score: number
+          ticket_id: string | null
           user_id: string | null
         }
         ComputedFields: never
@@ -259,6 +260,7 @@ export type Database = {
           initials?: string | null
           kid_id?: string | null
           score: number
+          ticket_id?: string | null
           user_id?: string | null
         }
         Update: {
@@ -269,6 +271,7 @@ export type Database = {
           initials?: string | null
           kid_id?: string | null
           score?: number
+          ticket_id?: string | null
           user_id?: string | null
         }
         Relationships: [

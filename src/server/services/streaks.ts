@@ -3,7 +3,7 @@ import type { Db } from "@/server/db/client";
 import { serviceDb } from "@/server/db/client";
 import { must } from "@/server/api/errors";
 import { addDays, todayInTimezone } from "@/server/domain/time";
-import { arcadeMode, fourInARow, nextReward, rewardsToGrant, streakRun, streakWeek, type StreakRun, type WeekDay } from "@/server/domain/streaks";
+import { arcadeMode, fourInARow, nextReward, rewardsToGrant, streakMonth, streakRun, streakWeek, type MonthDay, type StreakRun, type WeekDay } from "@/server/domain/streaks";
 import { planOf } from "./family";
 
 export type KidStreak = {
@@ -14,6 +14,7 @@ export type KidStreak = {
   skipWeekends: boolean;
   run: Pick<StreakRun, "length" | "start" | "todayDone" | "restDay" | "todayLeft" | "todayToGo">;
   week: WeekDay[];
+  month: MonthDay[];
   nextReward: { at: number; daysToGo: number };
   fourInARow: { points: number; rewardsSoFar: number; daysToGo: number };
 };
@@ -23,8 +24,10 @@ const LOOKBACK_DAYS = 400;
 // A kid's streaks, worked out from their approved tasks — and any reward
 // they've reached but not been given yet is granted now (on Plus). Called
 // after approvals and whenever streaks are shown, so nothing is missed.
-export async function kidStreaks(db: Db, householdId: string, kidId: string, timezone: string) {
+// `month` (YYYY-MM, default this month) is the one the calendar shows.
+export async function kidStreaks(db: Db, householdId: string, kidId: string, timezone: string, month?: string) {
   const today = todayInTimezone(timezone);
+  const shownMonth = month ?? today.slice(0, 7);
   const since = addDays(today, -LOOKBACK_DAYS);
 
   const [streaks, done, excused, rewards, plan] = await Promise.all([
@@ -58,10 +61,10 @@ export async function kidStreaks(db: Db, householdId: string, kidId: string, tim
       excused: new Set(must(excused).filter((e) => e.streak_id === s.id).map((e) => e.day)),
     };
     const run = streakRun(taskIds, doneDays, today, rules);
-    if (plan.features.streakRewards) {
-      const granted = must(rewards).filter((r) => r.streak_id === s.id).map((r) => r.reached_on);
-      for (const g of rewardsToGrant(run, s.days_required, granted)) toGrant.push({ streakId: s.id, ...g });
-    }
+    const granted = must(rewards).filter((r) => r.streak_id === s.id).map((r) => r.reached_on);
+    const reached = rewardsToGrant(run, s.days_required, granted);
+    if (plan.features.streakRewards) for (const g of reached) toGrant.push({ streakId: s.id, ...g });
+    const next = nextReward(run, s.days_required);
     result.push({
       streakId: s.id,
       name: s.name,
@@ -77,7 +80,13 @@ export async function kidStreaks(db: Db, householdId: string, kidId: string, tim
         todayToGo: run.todayToGo,
       },
       week: streakWeek(taskIds, doneDays, today, rules),
-      nextReward: nextReward(run, s.days_required),
+      // Reward rings only where rewards are on (Plus).
+      month: streakMonth(taskIds, doneDays, today, shownMonth, {
+        ...rules,
+        rewardDays: new Set(plan.features.streakRewards ? [...granted, ...reached.map((g) => g.day)] : []),
+        daysToNextReward: plan.features.streakRewards ? next.daysToGo : null,
+      }),
+      nextReward: next,
       fourInARow: { points: s.four_in_a_row_points, ...fourInARow(run, s.days_required) },
     });
   }

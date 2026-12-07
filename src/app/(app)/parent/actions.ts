@@ -93,3 +93,46 @@ export async function addGoal(_: ActionState, form: FormData): Promise<ActionSta
 export async function redeemGoal(_: ActionState, form: FormData): Promise<ActionState> {
   return done(await attempt("redeemGoal", { params: { goalId: s(form, "id") } }), "/parent/goal");
 }
+
+// Streaks: tasks to do every day in a row, for a reward.
+function streakBody(form: FormData) {
+  const needed = s(form, "tasksNeeded");
+  return {
+    name: s(form, "name"),
+    taskIds: form.getAll("taskIds").map(String),
+    daysRequired: n(form, "daysRequired") ?? 7,
+    bonusPoints: n(form, "bonusPoints") ?? 0,
+    fourInARowPoints: n(form, "fourInARowPoints") ?? 0,
+    tasksNeeded: needed === "" || needed === "all" ? null : Number(needed),
+    skipWeekends: form.get("skipWeekends") === "on",
+  };
+}
+export async function addStreak(_: ActionState, form: FormData): Promise<ActionState> {
+  const { household } = await parentHousehold();
+  const body = streakBody(form);
+  if (!body.taskIds.length) return { error: "Pick at least one task for the streak." };
+  return done(await attempt("addStreak", { params: { householdId: household.id }, body }), "/parent/tasks");
+}
+export async function updateStreak(_: ActionState, form: FormData): Promise<ActionState> {
+  const body = streakBody(form);
+  if (!body.taskIds.length) return { error: "Pick at least one task for the streak." };
+  const id = s(form, "id");
+  const r = await attempt("updateStreak", {
+    params: { streakId: id },
+    body: { ...body, active: form.get("active") === "on" },
+  });
+  revalidatePath(`/parent/streaks/${id}`);
+  return done(r, "/parent/tasks");
+}
+export async function removeStreak(_: ActionState, form: FormData): Promise<ActionState> {
+  const r = await attempt("removeStreak", { params: { streakId: s(form, "id") } });
+  if (!r.ok) return { error: r.message };
+  revalidatePath("/parent/tasks");
+  redirect("/parent/tasks");
+}
+// Count a missed day (sick, away…) so the streak doesn't break — or stop counting it.
+export async function toggleExcused(_: ActionState, form: FormData): Promise<ActionState> {
+  const params = { streakId: s(form, "streakId"), kidId: s(form, "kidId"), day: s(form, "day") };
+  const r = form.get("excused") === "1" ? await attempt("unexcuseDay", { params }) : await attempt("excuseDay", { params });
+  return done(r, `/parent/streaks/${params.streakId}`);
+}

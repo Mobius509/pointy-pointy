@@ -54,6 +54,12 @@ extension API {
         }
     }
 
+    struct Game: Codable, Hashable, Sendable, Identifiable {
+        var id: String
+        var name: String
+        var blurb: String
+    }
+
     struct Goal: Codable, Hashable, Sendable, Identifiable {
         var id: String
         var kidId: String
@@ -132,6 +138,8 @@ extension API {
         var skipWeekends: Bool
         var run: Run
         var week: [Week]
+        /// Every day of the month asked for (default: this month)
+        var month: [Month]
         var nextReward: NextReward
         var fourInARow: FourInARow
         struct Run: Codable, Hashable, Sendable {
@@ -147,6 +155,23 @@ extension API {
         struct Week: Codable, Hashable, Sendable {
             var day: String
             var state: State
+            enum State: String, Codable, Hashable, Sendable, CaseIterable {
+                case done
+                case missed
+                case today
+                case upcoming
+                case rest
+            }
+        }
+        struct Month: Codable, Hashable, Sendable {
+            var day: String
+            var state: State
+            /// A parent counted it
+            var excused: Bool
+            /// A reward was reached that day
+            var reward: Bool
+            /// The next reward lands here if no day is missed
+            var nextReward: Bool
             enum State: String, Codable, Hashable, Sendable, CaseIterable {
                 case done
                 case missed
@@ -558,13 +583,15 @@ extension API {
 
     struct PlayBody: Codable, Hashable, Sendable {
         /// Game id, e.g. worm
-        var game: String
+        var game: String?
     }
 
     struct PostScoreBody: Codable, Hashable, Sendable {
         var score: Int
         /// On a kid's device: whose score
         var kidId: String?
+        /// On a kid's device: the ticket spent on this game (one score per ticket)
+        var ticketId: String?
         var initials: String?
     }
 }
@@ -745,9 +772,9 @@ extension APIClient {
         try await send("DELETE", "/api/v1/streaks/\(streakId)")
     }
 
-    /// A kid's streaks: days in a row, this week, the next reward — and the arcade
-    func getKidStreaks(kidId: String) async throws -> API.KidStreaks {
-        try await send("GET", "/api/v1/kids/\(kidId)/streaks")
+    /// A kid's streaks: days in a row, this week, a month calendar, the next reward — and the arcade
+    func getKidStreaks(kidId: String, month: String? = nil) async throws -> API.KidStreaks {
+        try await send("GET", "/api/v1/kids/\(kidId)/streaks", query: [("month", month)])
     }
 
     /// Count a day for a kid's streak (sick, away…) so it doesn't break
@@ -800,8 +827,13 @@ extension APIClient {
         try await send("GET", "/api/v1/kids/\(kidId)/tickets")
     }
 
-    /// Spend a ticket to play a game (Plus)
-    func play(kidId: String, _ body: API.PlayBody) async throws -> API.Play {
+    /// The arcade's games
+    func listGames() async throws -> [API.Game] {
+        try await send("GET", "/api/v1/games")
+    }
+
+    /// Spend a ticket on a game (Plus). With a streak going the arcade picks the game; after two weeks in a row the kid's pick (game) is used.
+    func play(kidId: String, _ body: API.PlayBody = .init()) async throws -> API.Play {
         try await send("POST", "/api/v1/kids/\(kidId)/play", body: body)
     }
 

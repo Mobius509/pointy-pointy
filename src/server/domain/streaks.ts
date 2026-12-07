@@ -185,3 +185,63 @@ export function fourInARow(run: StreakRun, daysRequired: number) {
     daysToGo: nextAt * daysRequired - run.length,
   };
 }
+
+// A month of a streak for the calendar: every day done (or counted by a
+// parent), missed, a rest day, today, or still to come — with the days a
+// reward was reached ringed, and the day the next one lands if the run
+// keeps going. `month` is YYYY-MM.
+export type MonthDay = {
+  day: string;
+  state: "done" | "missed" | "today" | "upcoming" | "rest";
+  excused: boolean;
+  reward: boolean; // a reward was reached that day
+  nextReward: boolean; // the next reward lands here if nothing is missed
+};
+export function streakMonth(
+  taskIds: string[],
+  doneDays: Map<string, Set<string>>,
+  today: string,
+  month: string,
+  { rewardDays = new Set<string>(), daysToNextReward = null, ...rules }: StreakDayRules & {
+    rewardDays?: Set<string>;
+    daysToNextReward?: number | null; // counted days still to go (from today, if today isn't done)
+  } = {},
+): MonthDay[] {
+  const day0 = streakDay(taskIds, doneDays, rules);
+  const excused = rules.excused ?? new Set<string>();
+
+  // Walk forward over counted (non-rest) days to where the next reward lands.
+  let nextOn: string | null = null;
+  if (daysToNextReward !== null && daysToNextReward > 0) {
+    let left = daysToNextReward;
+    let d = day0.done(today) && !day0.rest(today) ? addDays(today, 1) : today;
+    for (let guard = 0; guard < 800; guard++, d = addDays(d, 1)) {
+      if (day0.rest(d)) continue;
+      if (--left === 0) {
+        nextOn = d;
+        break;
+      }
+    }
+  }
+
+  const days: MonthDay[] = [];
+  for (let d = `${month}-01`; d.startsWith(month); d = addDays(d, 1)) {
+    const state: MonthDay["state"] = day0.rest(d)
+      ? "rest"
+      : day0.done(d) && d <= today
+        ? "done"
+        : d < today
+          ? "missed"
+          : d === today
+            ? "today"
+            : "upcoming";
+    days.push({
+      day: d,
+      state,
+      excused: excused.has(d) && state === "done",
+      reward: rewardDays.has(d),
+      nextReward: d === nextOn,
+    });
+  }
+  return days;
+}

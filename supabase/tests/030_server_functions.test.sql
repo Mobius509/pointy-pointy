@@ -216,6 +216,26 @@ select lives_ok($$select public.use_ticket('aaaa0000-0000-0000-0000-000000000001
 select lives_ok($$select public.use_ticket('aaaa0000-0000-0000-0000-000000000001', 'worm')$$, 'a third ticket');
 select throws_ok($$select public.use_ticket('aaaa0000-0000-0000-0000-000000000001', 'worm')$$, 'P0002', null, '…and then has none left');
 
+-- Scores: one per used ticket, for that ticket's game.
+select throws_ok(
+  $$insert into public.game_scores (household_id, game, score, kid_id) values ('11111111-1111-1111-1111-111111111111', 'worm', 99, 'aaaa0000-0000-0000-0000-000000000001')$$,
+  '42501', null, 'a kid''s score needs a ticket');
+select lives_ok(
+  $$insert into public.game_scores (household_id, game, score, kid_id, ticket_id)
+    values ('11111111-1111-1111-1111-111111111111', 'worm', 12, 'aaaa0000-0000-0000-0000-000000000001',
+            (select id from public.arcade_tickets where game = 'worm' order by used_at limit 1))$$,
+  'a kid posts the score from a ticket they used');
+select throws_ok(
+  $$insert into public.game_scores (household_id, game, score, kid_id, ticket_id)
+    values ('11111111-1111-1111-1111-111111111111', 'worm', 13, 'aaaa0000-0000-0000-0000-000000000001',
+            (select id from public.arcade_tickets where game = 'worm' order by used_at limit 1))$$,
+  '23505', null, '…once');
+select throws_ok(
+  $$insert into public.game_scores (household_id, game, score, kid_id, ticket_id)
+    values ('11111111-1111-1111-1111-111111111111', 'pong', 13, 'aaaa0000-0000-0000-0000-000000000001',
+            (select id from public.arcade_tickets where game = 'worm' order by used_at desc limit 1))$$,
+  '42501', null, '…and only for the game the ticket was used on');
+
 -- ---------------------------------------------------------------------------
 -- Signed out: no functions, no progress.
 reset role;

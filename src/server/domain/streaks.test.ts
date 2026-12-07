@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arcadeMode, brokeRecently, nextReward, rewardSteps, streakRun, streakWeek } from "./streaks";
+import { arcadeMode, brokeRecently, nextReward, rewardSteps, streakMonth, streakRun, streakWeek } from "./streaks";
 import { addDays } from "./time";
 
 // task id → the days it was done
@@ -112,5 +112,41 @@ describe("fourInARow", () => {
     expect(at(17)).toEqual({ rewardsSoFar: 2, daysToGo: 11 });
     expect(at(27)).toEqual({ rewardsSoFar: 3, daysToGo: 1 });
     expect(at(28)).toEqual({ rewardsSoFar: 0, daysToGo: 28 });
+  });
+});
+
+describe("streakMonth", () => {
+  it("marks each day of the month done, missed, today, upcoming or rest", () => {
+    const days = done({ a: ["2026-12-01"] });
+    const m = streakMonth(["a"], days, TODAY, "2026-12", { skipWeekends: true });
+    expect(m).toHaveLength(31);
+    expect(m[0]).toMatchObject({ day: "2026-12-01", state: "done" });
+    expect(m[1]).toMatchObject({ day: TODAY, state: "today" });
+    expect(m[2].state).toBe("upcoming");
+    expect(m[4]).toMatchObject({ day: "2026-12-05", state: "rest" }); // Saturday
+  });
+
+  it("shows a past month as done or missed", () => {
+    const m = streakMonth(["a"], done({ a: ["2026-11-03"] }), TODAY, "2026-11");
+    expect(m).toHaveLength(30);
+    expect(m[2].state).toBe("done");
+    expect(m[3].state).toBe("missed");
+  });
+
+  it("flags days a parent counted, and reward days", () => {
+    const m = streakMonth(["a"], done({}), TODAY, "2026-12", {
+      excused: new Set(["2026-12-01"]),
+      rewardDays: new Set(["2026-12-01"]),
+    });
+    expect(m[0]).toMatchObject({ state: "done", excused: true, reward: true });
+  });
+
+  it("rings the day the next reward lands, passing over rest days", () => {
+    // Today (Wed) not done; 3 counted days to go: Wed, Thu, Fri.
+    const m = streakMonth(["a"], done({}), TODAY, "2026-12", { skipWeekends: true, daysToNextReward: 3 });
+    expect(m.find((d) => d.nextReward)?.day).toBe("2026-12-04");
+    // Today done: counting starts tomorrow — Thu, Fri, (weekend), Mon.
+    const m2 = streakMonth(["a"], done({ a: [TODAY] }), TODAY, "2026-12", { skipWeekends: true, daysToNextReward: 3 });
+    expect(m2.find((d) => d.nextReward)?.day).toBe("2026-12-07");
   });
 });

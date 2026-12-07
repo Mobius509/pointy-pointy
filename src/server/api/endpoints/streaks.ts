@@ -127,6 +127,17 @@ const KidStreak = z
       todayToGo: z.number().int(),
     }),
     week: z.array(z.object({ day: z.string(), state: z.enum(["done", "missed", "today", "upcoming", "rest"]) })),
+    month: z
+      .array(
+        z.object({
+          day: z.string(),
+          state: z.enum(["done", "missed", "today", "upcoming", "rest"]),
+          excused: z.boolean().describe("A parent counted it"),
+          reward: z.boolean().describe("A reward was reached that day"),
+          nextReward: z.boolean().describe("The next reward lands here if no day is missed"),
+        }),
+      )
+      .describe("Every day of the month asked for (default: this month)"),
     nextReward: z.object({ at: z.number().int(), daysToGo: z.number().int() }),
     fourInARow: z.object({
       points: z.number().int(),
@@ -140,9 +151,16 @@ export const getKidStreaks = endpoint({
   method: "GET",
   path: "/kids/{kidId}/streaks",
   tag: "Streaks",
-  summary: "A kid's streaks: days in a row, this week, the next reward — and the arcade",
+  summary: "A kid's streaks: days in a row, this week, a month calendar, the next reward — and the arcade",
   access: "member",
   params: z.object({ kidId: Id }),
+  query: z.object({
+    month: z
+      .string()
+      .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+      .optional()
+      .describe("YYYY-MM for the calendar; default this month"),
+  }),
   response: z
     .object({
       streaks: z.array(KidStreak),
@@ -150,9 +168,9 @@ export const getKidStreaks = endpoint({
       granted: z.number().int().describe("Rewards given just now"),
     })
     .meta({ id: "KidStreaks" }),
-  async handler({ db, params }) {
+  async handler({ db, params, query }) {
     const { householdId, timezone } = await kidHousehold(db, params.kidId);
-    return kidStreaks(db, householdId, params.kidId, timezone);
+    return kidStreaks(db, householdId, params.kidId, timezone, query.month);
   },
 });
 

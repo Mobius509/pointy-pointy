@@ -2,7 +2,9 @@ import { Card, CardTitle, Checkbox, Chip, Field, PageHeader, Select, SubmitButto
 import { call } from "@/server/api/call";
 import { parentHousehold } from "@/server/session";
 import { frequencyLabel } from "@/server/domain/time";
+import Link from "next/link";
 import { ActionForm } from "../ActionForm";
+import { StreakForm } from "../StreakForm";
 import { addTask, removeTask } from "../actions";
 
 export const metadata = { title: "Tasks — Pointy Points" };
@@ -44,10 +46,19 @@ export default async function Tasks() {
           ))}
 
           <h2 className="mt-6 text-ds-xl font-bold">Streaks</h2>
-          {streaks.length === 0 && <p className="text-ds-sm text-ds-text-muted">No streaks yet. (Adding streaks comes next.)</p>}
+          {streaks.length === 0 && <p className="text-ds-sm text-ds-text-muted">No streaks yet — pick some daily tasks to do in a row for a reward.</p>}
           {streaks.map((s) => (
             <Card key={s.id} as="article">
-              <h3 className="font-bold">{s.name}</h3>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-bold">
+                  <Link href={`/parent/streaks/${s.id}`} className="underline-offset-4 hover:underline">
+                    {s.name}
+                  </Link>
+                </h3>
+                <Link href={`/parent/streaks/${s.id}`} className="text-ds-sm font-bold underline underline-offset-4">
+                  Calendar &amp; edit
+                </Link>
+              </div>
               <p className="text-ds-sm text-ds-text-muted">{s.taskIds.map((id) => taskName.get(id) ?? "?").join(", ")}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 <Chip>
@@ -55,6 +66,8 @@ export default async function Tasks() {
                 </Chip>
                 {s.fourInARowPoints > 0 && <Chip>4 in a row: +{s.fourInARowPoints}</Chip>}
                 {s.skipWeekends && <Chip>Skips weekends</Chip>}
+                {s.tasksNeeded && <Chip>Any {s.tasksNeeded}</Chip>}
+                {!s.active && <Chip tone="warning">Off</Chip>}
               </div>
             </Card>
           ))}
@@ -67,7 +80,7 @@ export default async function Tasks() {
             </Card>
           )}
         </div>
-        <div className="lg:sticky lg:top-24">
+        <div className="flex flex-col gap-4">
           <Card>
             <CardTitle>Add a task</CardTitle>
             <ActionForm action={addTask} className="flex flex-col gap-3">
@@ -93,6 +106,10 @@ export default async function Tasks() {
               )}
               <SubmitButton busy="Adding…">Add task</SubmitButton>
             </ActionForm>
+          </Card>
+          <Card>
+            <CardTitle>Add a streak</CardTitle>
+            <StreakForm tasks={tasks} rewards={detail.plan.features.streakRewards} />
           </Card>
         </div>
       </div>

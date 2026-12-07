@@ -3,7 +3,9 @@ import { endpoint } from "../endpoint";
 import { ApiError, must } from "../errors";
 import { Id } from "../models";
 import { canPlay } from "@/server/domain/plans";
+import { chooseGame, GAMES } from "@/server/domain/games";
 import { kidHousehold, planOf } from "@/server/services/family";
+import { kidStreaks } from "@/server/services/streaks";
 
 const Game = z.string().regex(/^[a-z0-9-]{1,40}$/).describe("Game id, e.g. worm");
 
@@ -26,26 +28,41 @@ export const getTickets = endpoint({
   },
 });
 
+export const listGames = endpoint({
+  method: "GET",
+  path: "/games",
+  tag: "Arcade",
+  summary: "The arcade's games",
+  access: "member",
+  response: z.array(z.object({ id: z.string(), name: z.string(), blurb: z.string() }).meta({ id: "Game" })),
+  async handler() {
+    return GAMES.map((g) => ({ ...g }));
+  },
+});
+
 export const play = endpoint({
   method: "POST",
   path: "/kids/{kidId}/play",
   tag: "Arcade",
-  summary: "Spend a ticket to play a game (Plus)",
+  summary: "Spend a ticket on a game (Plus). With a streak going the arcade picks the game; after two weeks in a row the kid's pick (game) is used.",
   access: "member",
   params: z.object({ kidId: Id }),
-  body: z.object({ game: Game }),
+  body: z.object({ game: Game.optional() }),
   response: z.object({ ticketId: Id, game: z.string(), ticketsLeft: z.number().int() }).meta({ id: "Play" }),
   async handler({ db, params, body }) {
-    const { householdId } = await kidHousehold(db, params.kidId);
+    const { householdId, timezone } = await kidHousehold(db, params.kidId);
     const plan = await planOf(db, householdId);
     if (!canPlay(plan.features)) throw new ApiError("upgrade_required", "The arcade is part of Plus.");
-    const t = must(await db.rpc("use_ticket", { kid_id: params.kidId, game: body.game }));
+    const { arcade } = await kidStreaks(db, householdId, params.kidId, timezone);
+    const choice = chooseGame(arcade.mode, body.game);
+    if (!choice.ok) throw new ApiError("invalid", choice.reason);
+    const t = must(await db.rpc("use_ticket", { kid_id: params.kidId, game: choice.game }));
     const { count } = await db
       .from("arcade_tickets")
       .select("id", { count: "exact", head: true })
       .eq("kid_id", params.kidId)
       .is("used_at", null);
-    return { ticketId: t.id, game: body.game, ticketsLeft: count ?? 0 };
+    return { ticketId: t.id, game: choice.game, ticketsLeft: count ?? 0 };
   },
 });
 
@@ -87,11 +104,12 @@ export const postScore = endpoint({
   body: z.object({
     score: z.number().int().min(0).max(10_000_000),
     kidId: Id.optional().describe("On a kid's device: whose score"),
+    ticketId: Id.optional().describe("On a kid's device: the ticket spent on this game (one score per ticket)"),
     initials: z.string().regex(/^[A-Za-z0-9]{1,3}$/).transform((s) => s.toUpperCase()).optional(),
   }),
   response: Score,
   async handler({ db, caller, params, body }) {
-    if (caller.anonymous && !body.kidId) throw new ApiError("invalid", "Whose score is it? (kidId)");
+    if (caller.anonymous && (!body.kidId || !body.ticketId)) throw new ApiError("invalid", "Whose score is it, from which ticket? (kidId, ticketId)");
     const r = must(
       await db
         .from("game_scores")
@@ -100,7 +118,7 @@ export const postScore = endpoint({
           game: params.game,
           score: body.score,
           initials: body.initials ?? null,
-          ...(caller.anonymous ? { kid_id: body.kidId! } : { user_id: caller.id }),
+          ...(caller.anonymous ? { kid_id: body.kidId!, ticket_id: body.ticketId! } : { user_id: caller.id }),
         })
         .select()
         .single(),
