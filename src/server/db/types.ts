@@ -579,6 +579,7 @@ export type Database = {
           hue: number | null
           id: string
           initials: string | null
+          last_reminded_on: string | null
           name: string
           reminder_time: string | null
           sort_order: number
@@ -593,6 +594,7 @@ export type Database = {
           hue?: number | null
           id?: string
           initials?: string | null
+          last_reminded_on?: string | null
           name: string
           reminder_time?: string | null
           sort_order?: number
@@ -606,6 +608,7 @@ export type Database = {
           hue?: number | null
           id?: string
           initials?: string | null
+          last_reminded_on?: string | null
           name?: string
           reminder_time?: string | null
           sort_order?: number
@@ -1213,6 +1216,26 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "households"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      register_push: {
+        Args: { endpoint: string; household_id: string; keys?: Json; kid_id?: string; platform: string }
+        Returns: {
+          created_at: string
+          endpoint: string
+          household_id: string
+          id: string
+          keys: Json | null
+          kid_id: string | null
+          last_used_at: string | null
+          platform: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "push_subscriptions"
           isOneToOne: true
           isSetofReturn: false
         }

@@ -114,9 +114,18 @@ export const acceptInvite = endpoint({
   tag: "Family",
   summary: "Join a family with an invite code",
   access: "account",
-  body: z.object({ code: z.string().trim().min(4).max(20) }),
+  body: z.object({
+    code: z.string().trim().min(4).max(20),
+    acceptTerms: z.boolean().optional().meta({ description: "Needed when Me.termsAccepted is false (first Google / Apple sign-in)." }),
+  }),
   response: Household,
-  async handler({ db, body }) {
+  async handler({ db, caller, body }) {
+    // Same consent as starting a family: parent or guardian, Terms and Privacy.
+    const profile = must(await db.from("profiles").select("terms_accepted_at").eq("id", caller.id).maybeSingle());
+    if (!profile.terms_accepted_at) {
+      if (!body.acceptTerms) throw new ApiError("invalid", "Please confirm you're the parent or guardian and agree to the terms.");
+      must(await db.from("profiles").update({ terms_accepted_at: new Date().toISOString() }).eq("id", caller.id).select("id").maybeSingle());
+    }
     const householdId = must(await db.rpc("accept_invite", { code: body.code }));
     return toHousehold(must(await db.from("households").select("*").eq("id", householdId).maybeSingle()));
   },

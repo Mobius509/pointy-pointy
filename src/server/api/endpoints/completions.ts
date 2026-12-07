@@ -2,6 +2,7 @@ import { z } from "zod";
 import { endpoint } from "../endpoint";
 import { ApiError, must } from "../errors";
 import { Completion, Id, Ok, ok, PointEntry, toCompletion, toPointEntry } from "../models";
+import { notifyParents } from "@/server/services/push";
 import { kidHousehold } from "@/server/services/family";
 import { kidStreaks } from "@/server/services/streaks";
 import type { Db } from "@/server/db/client";
@@ -72,6 +73,16 @@ export const markDone = endpoint({
         .select()
         .single(),
     );
+    // Tell the parents (on a kid's device only — a parent marking it knows).
+    if (caller.anonymous) {
+      const kid = await db.from("kids").select("name").eq("id", params.kidId).maybeSingle();
+      await notifyParents(householdId, {
+        title: `${kid.data?.name ?? "A kid"} ${row.kind === "proposal" ? "did something extra" : "finished a task"}`,
+        body: `${row.name} — waiting for your OK.`,
+        url: "/parent",
+        tag: `review-${params.kidId}`,
+      }).catch(() => 0);
+    }
     return toCompletion(row);
   },
 });

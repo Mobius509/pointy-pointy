@@ -8,6 +8,7 @@ import * as goals from "./goals";
 import * as streaks from "./streaks";
 import * as devices from "./devices";
 import * as arcade from "./arcade";
+import * as push from "./push";
 
 // Every /api/v1 endpoint, keyed by its operation id (the export name).
 export const ENDPOINTS = {
@@ -20,6 +21,7 @@ export const ENDPOINTS = {
   ...streaks,
   ...devices,
   ...arcade,
+  ...push,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 } satisfies Record<string, Endpoint<any, any, any, any>>;
 

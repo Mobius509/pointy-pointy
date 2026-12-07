@@ -136,3 +136,61 @@ export async function toggleExcused(_: ActionState, form: FormData): Promise<Act
   const r = form.get("excused") === "1" ? await attempt("unexcuseDay", { params }) : await attempt("excuseDay", { params });
   return done(r, `/parent/streaks/${params.streakId}`);
 }
+
+// Settings.
+export async function updateFamily(_: ActionState, form: FormData): Promise<ActionState> {
+  const { household } = await parentHousehold();
+  return done(
+    await attempt("updateHousehold", { params: { householdId: household.id }, body: { name: s(form, "name"), timezone: s(form, "timezone") } }),
+    "/parent/settings",
+  );
+}
+export async function updateKidSettings(_: ActionState, form: FormData): Promise<ActionState> {
+  const kidId = s(form, "kidId");
+  const r = await attempt("updateKid", {
+    params: { kidId },
+    body: { name: s(form, "name"), reminderTime: s(form, "reminderTime") || null },
+  });
+  if (!r.ok) return { error: r.message };
+  const pin = s(form, "pin");
+  if (pin) {
+    const p = await attempt("setPin", { params: { kidId }, body: { pin } });
+    if (!p.ok) return { error: p.message };
+  }
+  if (form.get("clearPin") === "on") {
+    const p = await attempt("setPin", { params: { kidId }, body: { pin: null } });
+    if (!p.ok) return { error: p.message };
+  }
+  revalidatePath("/parent/settings");
+  return { ok: "Saved" };
+}
+export async function removeKidForGood(_: ActionState, form: FormData): Promise<ActionState> {
+  if (form.get("sure") !== "on") return { error: "Tick the box to confirm." };
+  return done(await attempt("removeKid", { params: { kidId: s(form, "kidId") } }), "/parent/settings");
+}
+export async function unpairDevice(_: ActionState, form: FormData): Promise<ActionState> {
+  return done(await attempt("updateDevice", { params: { deviceId: s(form, "id") }, body: { revoked: true } }), "/parent/settings");
+}
+export async function makeInvite(): Promise<ActionState> {
+  const { household } = await parentHousehold();
+  const r = await attempt("createInvite", { params: { householdId: household.id } });
+  return r.ok ? { code: r.data } : { error: r.message };
+}
+export async function removeParent(_: ActionState, form: FormData): Promise<ActionState> {
+  const { household } = await parentHousehold();
+  const r = await attempt("removeMember", { params: { householdId: household.id, userId: s(form, "userId") } });
+  if (!r.ok) return { error: r.message };
+  if (form.get("self") === "1") redirect("/parent/setup");
+  return done(r, "/parent/settings");
+}
+export async function updateMyName(_: ActionState, form: FormData): Promise<ActionState> {
+  return done(await attempt("updateMe", { body: { displayName: s(form, "name") } }), "/parent/settings");
+}
+// Join another parent's family with their invite code.
+export async function joinFamily(_: ActionState, form: FormData): Promise<ActionState> {
+  const r = await attempt("acceptInvite", {
+    body: { code: s(form, "code").replace(/[^A-Za-z0-9]/g, ""), acceptTerms: form.get("consent") === "on" || undefined },
+  });
+  if (!r.ok) return { error: r.code === "not_found" ? "That code didn't work — check it, or ask for a new one." : r.message };
+  redirect("/parent");
+}

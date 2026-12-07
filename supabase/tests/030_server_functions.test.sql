@@ -237,6 +237,24 @@ select throws_ok(
   '42501', null, '…and only for the game the ticket was used on');
 
 -- ---------------------------------------------------------------------------
+-- Push: the device registers for Ava's reminders; family B can't.
+set local request.jwt.claims to '{"sub":"d0000000-0000-0000-0000-00000000000d","role":"authenticated","is_anonymous":true}';
+select is(
+  (select kid_id from public.register_push('11111111-1111-1111-1111-111111111111', 'web', 'https://push.example/1', '{"p256dh":"x","auth":"y"}', 'aaaa0000-0000-0000-0000-000000000001')),
+  'aaaa0000-0000-0000-0000-000000000001'::uuid, 'a kid device registers for a kid''s reminders');
+select throws_ok(
+  $$select public.register_push('11111111-1111-1111-1111-111111111111', 'web', 'https://push.example/2', null, 'bbbb0000-0000-0000-0000-000000000001')$$,
+  '22023', null, '…only for a kid in its family');
+set local request.jwt.claims to '{"sub":"b0000000-0000-0000-0000-00000000000b","role":"authenticated","is_anonymous":false}';
+select throws_ok(
+  $$select public.register_push('11111111-1111-1111-1111-111111111111', 'web', 'https://push.example/3')$$,
+  '42501', null, 'parent B can''t register in family A');
+select lives_ok(
+  $$select public.register_push('22222222-2222-2222-2222-222222222222', 'web', 'https://push.example/1')$$,
+  'the same browser, signed in as someone else, moves to them');
+select is((select count(*)::int from public.push_subscriptions where endpoint = 'https://push.example/1'), 1, '…one row per endpoint');
+
+-- ---------------------------------------------------------------------------
 -- Signed out: no functions, no progress.
 reset role;
 set local role anon;

@@ -116,3 +116,54 @@ export const updateHousehold = endpoint({
     return toHousehold(must(await db.from("households").update(body).eq("id", params.householdId).select().maybeSingle()));
   },
 });
+
+export const updateMe = endpoint({
+  method: "PATCH",
+  path: "/me",
+  tag: "Family",
+  summary: "Change your name (shown to the family's other parents)",
+  access: "account",
+  body: z.object({ displayName: z.string().trim().min(1).max(80) }),
+  response: z.object({ displayName: z.string() }),
+  async handler({ db, caller, body }) {
+    must(await db.from("profiles").update({ display_name: body.displayName }).eq("id", caller.id).select("id").maybeSingle());
+    return { displayName: body.displayName };
+  },
+});
+
+const Member = z
+  .object({ userId: Id, name: z.string().nullable(), role: z.enum(["owner", "parent"]), you: z.boolean() })
+  .meta({ id: "Member" });
+
+export const listMembers = endpoint({
+  method: "GET",
+  path: "/households/{householdId}/members",
+  tag: "Family",
+  summary: "The family's parents",
+  access: "account",
+  params: z.object({ householdId: Id }),
+  response: z.array(Member),
+  async handler({ db, caller, params }) {
+    const members = must(await db.from("household_members").select("user_id, role").eq("household_id", params.householdId).order("created_at"));
+    const profiles = must(await db.from("profiles").select("id, display_name").in("id", members.map((m) => m.user_id)));
+    const name = new Map(profiles.map((p) => [p.id, p.display_name]));
+    return members.map((m) => ({ userId: m.user_id, name: name.get(m.user_id) ?? null, role: m.role, you: m.user_id === caller.id }));
+  },
+});
+
+export const removeMember = endpoint({
+  method: "DELETE",
+  path: "/households/{householdId}/members/{userId}",
+  tag: "Family",
+  summary: "Remove a parent from the family (the owner can remove others; anyone but the owner can leave)",
+  access: "account",
+  params: z.object({ householdId: Id, userId: Id }),
+  response: z.object({ ok: z.literal(true) }),
+  async handler({ db, params }) {
+    const removed = must(
+      await db.from("household_members").delete().eq("household_id", params.householdId).eq("user_id", params.userId).select("user_id"),
+    );
+    if (!removed.length) throw new ApiError("forbidden", "You can't remove them.");
+    return { ok: true as const };
+  },
+});

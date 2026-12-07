@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Avatar, Button, Card, CardTitle, Chip, ProgressBar, StreakCalendar, shiftMonth } from "@/ui";
 import { call, type Output } from "@/server/api/call";
+import { PushSwitch } from "../../PushSwitch";
 
 type Detail = Output<"getHousehold">;
 
@@ -106,6 +107,18 @@ export async function StatsScreen({
         </Card>
       )}
 
+      {kid.reminderTime && !preview && (
+        <Card>
+          <CardTitle>Reminder</CardTitle>
+          <PushSwitch
+            householdId={detail.household.id}
+            forKid
+            onLabel={`On: this device reminds you at ${reminderLabel(kid.reminderTime)} if tasks are left.`}
+            offLabel={`Get a reminder on this device at ${reminderLabel(kid.reminderTime)} if tasks are left.`}
+          />
+        </Card>
+      )}
+
       {tickets &&
         (preview ? (
           <Card className="flex items-center justify-between">
@@ -123,3 +136,6 @@ export async function StatsScreen({
     </div>
   );
 }
+
+const reminderLabel = (t: string) =>
+  new Date(`2000-01-01T${t.slice(0, 5)}:00`).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });

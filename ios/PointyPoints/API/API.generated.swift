@@ -244,6 +244,17 @@ extension API {
         }
     }
 
+    struct Member: Codable, Hashable, Sendable {
+        var userId: String
+        var name: String?
+        var role: Role
+        var you: Bool
+        enum Role: String, Codable, Hashable, Sendable, CaseIterable {
+            case owner
+            case parent
+        }
+    }
+
     struct Milestone: Codable, Hashable, Sendable, Identifiable {
         var id: String
         var name: String
@@ -388,6 +399,14 @@ extension API {
         case `internal`
     }
 
+    struct UpdateMeBody: Codable, Hashable, Sendable {
+        var displayName: String
+    }
+
+    struct UpdateMeResult: Codable, Hashable, Sendable {
+        var displayName: String
+    }
+
     struct CreateHouseholdBody: Codable, Hashable, Sendable {
         var name: String
         var timezone: String
@@ -398,6 +417,10 @@ extension API {
     struct UpdateHouseholdBody: Codable, Hashable, Sendable {
         var name: String?
         var timezone: String?
+    }
+
+    struct RemoveMemberResult: Codable, Hashable, Sendable {
+        var ok: Bool
     }
 
     struct AddKidBody: Codable, Hashable, Sendable {
@@ -579,6 +602,8 @@ extension API {
 
     struct AcceptInviteBody: Codable, Hashable, Sendable {
         var code: String
+        /// Needed when Me.termsAccepted is false (first Google / Apple sign-in).
+        var acceptTerms: Bool?
     }
 
     struct PlayBody: Codable, Hashable, Sendable {
@@ -594,12 +619,45 @@ extension API {
         var ticketId: String?
         var initials: String?
     }
+
+    struct RegisterPushBody: Codable, Hashable, Sendable {
+        var platform: Platform
+        /// Web: the PushSubscription endpoint. iOS: the APNs device token.
+        var endpoint: String
+        /// Web push keys
+        var keys: Keys?
+        /// On a kid's device: whose reminders
+        var kidId: String?
+        enum Platform: String, Codable, Hashable, Sendable, CaseIterable {
+            case web
+            case ios
+        }
+        /// Web push keys
+        struct Keys: Codable, Hashable, Sendable {
+            var p256dh: String
+            var auth: String
+        }
+    }
+
+    struct UnregisterPushBody: Codable, Hashable, Sendable {
+        var endpoint: String
+    }
+
+    struct TestReminderResult: Codable, Hashable, Sendable {
+        /// Devices it reached
+        var delivered: Int
+    }
 }
 
 extension APIClient {
     /// Who's signed in, and their families (a kid device: the one it's paired to)
     func getMe() async throws -> API.Me {
         try await send("GET", "/api/v1/me")
+    }
+
+    /// Change your name (shown to the family's other parents)
+    func updateMe(_ body: API.UpdateMeBody) async throws -> API.UpdateMeResult {
+        try await send("PATCH", "/api/v1/me", body: body)
     }
 
     /// Start a family (you become its owner)
@@ -615,6 +673,16 @@ extension APIClient {
     /// Rename the family or change its timezone
     func updateHousehold(householdId: String, _ body: API.UpdateHouseholdBody = .init()) async throws -> API.Household {
         try await send("PATCH", "/api/v1/households/\(householdId)", body: body)
+    }
+
+    /// The family's parents
+    func listMembers(householdId: String) async throws -> [API.Member] {
+        try await send("GET", "/api/v1/households/\(householdId)/members")
+    }
+
+    /// Remove a parent from the family (the owner can remove others; anyone but the owner can leave)
+    func removeMember(householdId: String, userId: String) async throws -> API.RemoveMemberResult {
+        try await send("DELETE", "/api/v1/households/\(householdId)/members/\(userId)")
     }
 
     /// Add a kid (first name and avatar only)
@@ -845,5 +913,20 @@ extension APIClient {
     /// Record a score (a kid's from their device, or a parent's own)
     func postScore(householdId: String, game: String, _ body: API.PostScoreBody) async throws -> API.Score {
         try await send("POST", "/api/v1/households/\(householdId)/games/\(game)/scores", body: body)
+    }
+
+    /// Turn on notifications for this browser or phone. A parent gets told when a kid marks something done; a kid device (with kidId) gets that kid's daily reminder.
+    func registerPush(householdId: String, _ body: API.RegisterPushBody) async throws -> API.Ok {
+        try await send("POST", "/api/v1/households/\(householdId)/push", body: body)
+    }
+
+    /// Turn off notifications for this browser or phone
+    func unregisterPush(_ body: API.UnregisterPushBody) async throws -> API.Ok {
+        try await send("POST", "/api/v1/push/unregister", body: body)
+    }
+
+    /// Send a kid's reminder to their devices now, to check it works
+    func testReminder(kidId: String) async throws -> API.TestReminderResult {
+        try await send("POST", "/api/v1/kids/\(kidId)/reminders/test", body: API.Empty())
     }
 }
