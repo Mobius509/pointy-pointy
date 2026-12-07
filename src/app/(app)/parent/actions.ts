@@ -15,7 +15,9 @@ export async function setUpFamily(_: ActionState, form: FormData): Promise<Actio
   const { household } = await parentSession();
   let hid = household?.id;
   if (!hid) {
-    const h = await attempt("createHousehold", { body: { name: s(form, "family"), timezone: s(form, "timezone") || "UTC" } });
+    const h = await attempt("createHousehold", {
+      body: { name: s(form, "family"), timezone: s(form, "timezone") || "UTC", acceptTerms: form.get("consent") === "on" || undefined },
+    });
     if (!h.ok) return { error: h.message };
     hid = h.data.id;
   }

@@ -79,6 +79,10 @@
                   "timezone": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "acceptTerms": {
+                    "description": "Needed when Me.termsAccepted is false (first Google / Apple sign-in).",
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -4231,6 +4235,10 @@
               "null"
             ]
           },
+          "termsAccepted": {
+            "type": "boolean",
+            "description": "Has accepted the Terms (parent or guardian, 18+). False after a first Google / Apple sign-in: ask before starting a family."
+          },
           "households": {
             "type": "array",
             "items": {
@@ -4273,6 +4281,7 @@
           "id",
           "kind",
           "displayName",
+          "termsAccepted",
           "households"
         ],
         "additionalProperties": false

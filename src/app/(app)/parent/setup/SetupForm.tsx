@@ -1,10 +1,12 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Field, Notice, SubmitButton } from "@/ui";
+import { Checkbox, Field, Notice, SubmitButton } from "@/ui";
 import { setUpFamily } from "../actions";
 
-export function SetupForm({ hasFamily }: { hasFamily: boolean }) {
+// askTerms: a first Google / Apple sign-in hasn't given the consent the email
+// sign-up form asks for, so it's asked here (create_household needs it).
+export function SetupForm({ hasFamily, askTerms }: { hasFamily: boolean; askTerms: boolean }) {
   const [state, action] = useActionState(setUpFamily, undefined);
   const [tz, setTz] = useState("UTC");
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the browser knows its time zone; the server doesn't
@@ -24,6 +26,15 @@ export function SetupForm({ hasFamily }: { hasFamily: boolean }) {
       </div>
       <Field label="Kid PIN (optional)" name="pin" inputMode="numeric" pattern="[0-9]{4}" placeholder="4 digits" hint="Keeps brothers and sisters out of each other's points on a shared device." />
       <p className="text-ds-xs text-ds-text-muted">A first name and an avatar is all we keep about a kid.</p>
+      {askTerms && (
+        <div className="rounded-ds-md bg-ds-muted p-4">
+          <Checkbox
+            name="consent"
+            required
+            label="I'm the parent or guardian of the kids I'll add, I'm 18 or over, and I agree to the Terms and Privacy Policy — including that we keep only a kid's first name and avatar."
+          />
+        </div>
+      )}
       {state?.error && <Notice tone="danger">{state.error}</Notice>}
       <SubmitButton full busy="Saving…">
         Next: set up their device

@@ -6,5 +6,10 @@
 	     automatically when signing for TestFlight / App Store. -->
 	<key>aps-environment</key>
 	<string>development</string>
+	<!-- Sign in with Apple (offered next to Google: App Store rule 4.8). -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
 </dict>
 </plist>

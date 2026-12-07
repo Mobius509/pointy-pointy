@@ -198,6 +198,8 @@ extension API {
         var id: String
         var kind: Kind
         var displayName: String?
+        /// Has accepted the Terms (parent or guardian, 18+). False after a first Google / Apple sign-in: ask before starting a family.
+        var termsAccepted: Bool
         var households: [Household]
         enum Kind: String, Codable, Hashable, Sendable, CaseIterable {
             case parent
@@ -364,6 +366,8 @@ extension API {
     struct CreateHouseholdBody: Codable, Hashable, Sendable {
         var name: String
         var timezone: String
+        /// Needed when Me.termsAccepted is false (first Google / Apple sign-in).
+        var acceptTerms: Bool?
     }
 
     struct UpdateHouseholdBody: Codable, Hashable, Sendable {

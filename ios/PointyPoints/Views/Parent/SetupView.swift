@@ -12,6 +12,14 @@ struct SetupView: View {
     @State private var family = ""
     @State private var kid = ""
     @State private var pin = ""
+    @State private var consent = false
+
+    /// A first Google / Apple sign-in hasn't given the consent the email
+    /// sign-up form asks for, so it's asked here (create_household needs it).
+    private var askTerms: Bool {
+        if household == nil, case .parentSetup(let me) = state.phase { return !me.termsAccepted }
+        return false
+    }
 
     private var timezone: String { TimeZone.current.identifier }
 
@@ -33,6 +41,14 @@ struct SetupView: View {
                 Field(label: "Kid PIN (optional)", text: $pin, prompt: "4 digits",
                       hint: "Keeps brothers and sisters out of each other's points on a shared device.", keyboard: .numberPad)
                 Text.muted("A first name and an avatar is all we keep about a kid.", size: DS.FontSize.xs)
+                if askTerms {
+                    CheckboxRow(
+                        label: "I'm the parent or guardian of the kids I'll add, I'm 18 or over, and I agree to the Terms and Privacy Policy — including that we keep only a kid's first name and avatar.",
+                        isOn: $consent
+                    )
+                    .padding(DS.Space.s4)
+                    .background(DS.Color.surfaceMuted, in: RoundedRectangle(cornerRadius: DS.Radius.md))
+                }
                 ActionButton(title: "Next: set up their device", busy: "Saving…", full: true) { try await save() }
             }
         }
@@ -43,7 +59,9 @@ struct SetupView: View {
         guard let api = state.api else { return }
         var householdId = household?.id
         if householdId == nil {
-            let h = try await api.createHousehold(.init(name: family.trimmingCharacters(in: .whitespaces), timezone: timezone))
+            if askTerms && !consent { throw AuthError(message: "Please confirm you're the parent or guardian and agree to the terms.") }
+            let h = try await api.createHousehold(.init(name: family.trimmingCharacters(in: .whitespaces), timezone: timezone,
+                                                        acceptTerms: askTerms ? true : nil))
             householdId = h.id
         }
         guard let householdId else { return }

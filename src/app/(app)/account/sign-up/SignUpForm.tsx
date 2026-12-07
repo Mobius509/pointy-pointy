@@ -14,7 +14,6 @@ export function SignUpForm() {
     );
   return (
     <form action={action} className="flex flex-col gap-4">
-      <p className="text-ds-sm text-ds-text-muted">For parents and guardians. Kids never make an account.</p>
       <Field label="Your name" name="name" autoComplete="given-name" required />
       <Field label="Email" name="email" type="email" autoComplete="email" required />
       <Field label="Password" name="password" type="password" autoComplete="new-password" minLength={8} required hint="At least 8 characters" />

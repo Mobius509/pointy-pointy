@@ -1,7 +1,8 @@
+import CryptoKit
 import Foundation
 
-/// A signed-in Supabase session: a parent (email + password) or a kid's
-/// device (anonymous — no account, no email).
+/// A signed-in Supabase session: a parent (email + password, Google or
+/// Apple) or a kid's device (anonymous — no account, no email).
 struct AuthSession: Codable, Sendable {
     var accessToken: String
     var refreshToken: String
@@ -16,8 +17,8 @@ struct AuthError: LocalizedError {
 }
 
 /// Supabase Auth over its REST API (the same calls supabase-js makes on the
-/// web): sign up, sign in, anonymous sign-in, refresh, sign out. The session
-/// is kept in the Keychain.
+/// web): sign up, sign in (password, Google, Apple), anonymous sign-in,
+/// refresh, sign out. The session is kept in the Keychain.
 actor AuthClient {
     private let config: AppConfig
     private(set) var session: AuthSession?
@@ -49,13 +50,56 @@ actor AuthClient {
     func signUp(email: String, password: String, name: String, redirectTo: URL) async throws -> Bool {
         var components = URLComponents(url: config.supabaseURL.appending(path: "auth/v1/signup"), resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: "redirect_to", value: redirectTo.absoluteString)]
-        let body: [String: Any] = ["email": email, "password": password, "data": ["display_name": name]]
+        let body: [String: Any] = ["email": email, "password": password, "data": ["display_name": name, "terms_accepted": true]]
         let json = try await post(components.url!, body: body)
         if let s = Self.session(from: json) {
             store(s)
             return true
         }
         return false
+    }
+
+    // MARK: - Google and Apple
+
+    /// The app's callback for Supabase's hosted sign-in (Google). Supabase's
+    /// redirect allow-list needs `pointypoints://auth-callback`.
+    static let callbackScheme = "pointypoints"
+    static let callbackURL = URL(string: "\(callbackScheme)://auth-callback")!
+
+    /// Supabase's hosted sign-in page for a provider, with a PKCE challenge.
+    /// Open it in a web authentication session; pass the code that comes back
+    /// to `exchange(code:verifier:)`.
+    func authorizeURL(provider: String) -> (url: URL, verifier: String) {
+        let verifier = Self.randomString(64)
+        let challenge = Data(SHA256.hash(data: Data(verifier.utf8))).base64URL
+        var components = URLComponents(url: config.supabaseURL.appending(path: "auth/v1/authorize"), resolvingAgainstBaseURL: false)!
+        components.queryItems = [
+            URLQueryItem(name: "provider", value: provider),
+            URLQueryItem(name: "redirect_to", value: Self.callbackURL.absoluteString),
+            URLQueryItem(name: "code_challenge", value: challenge),
+            URLQueryItem(name: "code_challenge_method", value: "s256"),
+        ]
+        return (components.url!, verifier)
+    }
+
+    func exchange(code: String, verifier: String) async throws {
+        store(try await tokenRequest(grant: "pkce", body: ["auth_code": code, "code_verifier": verifier]))
+    }
+
+    /// Sign in with Apple, natively: the identity token from Apple's sheet,
+    /// and the raw nonce whose SHA-256 went into the request.
+    func signInWithApple(idToken: String, nonce: String) async throws {
+        store(try await tokenRequest(grant: "id_token", body: ["provider": "apple", "id_token": idToken, "nonce": nonce]))
+    }
+
+    static func randomString(_ length: Int) -> String {
+        let chars = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+        var rng = SystemRandomNumberGenerator()
+        return String((0..<length).map { _ in chars.randomElement(using: &rng)! })
+    }
+
+    static func sha256(_ s: String) -> String {
+        SHA256.hash(data: Data(s.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     /// A kid's device: an anonymous user, which pairing then links to the family.
@@ -148,5 +192,11 @@ actor AuthClient {
         }
         return AuthSession(accessToken: access, refreshToken: refresh, expiresAt: expiresAt, userId: id,
                            isAnonymous: user["is_anonymous"] as? Bool ?? false)
+    }
+}
+
+private extension Data {
+    var base64URL: String {
+        base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
     }
 }

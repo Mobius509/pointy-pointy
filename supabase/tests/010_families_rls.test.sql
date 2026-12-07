@@ -13,6 +13,18 @@ insert into auth.users (id, email, is_anonymous) values
   ('d0000000-0000-0000-0000-00000000000d', null, true),  -- A's kid device
   ('e0000000-0000-0000-0000-00000000000e', null, true);  -- A's revoked device
 
+-- Profiles from sign-up: our form sends display_name and terms_accepted;
+-- Google / Apple send full_name or name.
+insert into auth.users (id, email, is_anonymous, raw_user_meta_data) values
+  ('f0000000-0000-0000-0000-00000000000f', 'form@example.test', false, '{"display_name": "Fran", "terms_accepted": true}'),
+  ('f1000000-0000-0000-0000-00000000000f', 'google@example.test', false, '{"full_name": "Gus Google", "name": "Gus"}'),
+  ('f2000000-0000-0000-0000-00000000000f', 'apple@example.test', false, '{}');
+select is((select display_name from public.profiles where id = 'f0000000-0000-0000-0000-00000000000f'), 'Fran', 'sign-up form: name from display_name');
+select isnt((select terms_accepted_at from public.profiles where id = 'f0000000-0000-0000-0000-00000000000f'), null, 'sign-up form: terms accepted');
+select is((select display_name from public.profiles where id = 'f1000000-0000-0000-0000-00000000000f'), 'Gus Google', 'Google: name from full_name');
+select is((select terms_accepted_at from public.profiles where id = 'f1000000-0000-0000-0000-00000000000f'), null, 'Google: terms not yet accepted');
+select is((select display_name from public.profiles where id = 'f2000000-0000-0000-0000-00000000000f'), null, 'Apple without a name: no name');
+
 insert into public.households (id, name, timezone) values
   ('11111111-1111-1111-1111-111111111111', 'Family A', 'America/New_York'),
   ('22222222-2222-2222-2222-222222222222', 'Family B', 'Europe/London');
@@ -75,7 +87,11 @@ select throws_ok(
   $$update public.entitlements set plan = 'plus'$$,
   '42501', null, 'parents can''t give themselves the paid plan');
 
-select lives_ok($$select public.create_household('Second family', 'America/Chicago')$$, 'a parent can create another family');
+select throws_ok($$select public.create_household('Second family', 'America/Chicago')$$, '22023', null,
+  'a parent who hasn''t accepted the terms can''t start a family');
+select lives_ok($$select public.create_household('Second family', 'America/Chicago', true)$$, 'accepting the terms, a parent can create another family');
+select isnt((select terms_accepted_at from public.profiles where id = 'a0000000-0000-0000-0000-00000000000a'), null, '…which records the consent');
+select lives_ok($$select public.create_household('Third family', 'UTC')$$, '…and isn''t asked again');
 select is(
   (select role::text from public.household_members m join public.households h on h.id = m.household_id where h.name = 'Second family'),
   'owner', '…and is its owner');

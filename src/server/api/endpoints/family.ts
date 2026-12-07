@@ -9,6 +9,7 @@ const Me = z
     id: Id,
     kind: z.enum(["parent", "device"]),
     displayName: z.string().nullable(),
+    termsAccepted: z.boolean().meta({ description: "Has accepted the Terms (parent or guardian, 18+). False after a first Google / Apple sign-in: ask before starting a family." }),
     households: z.array(Household.extend({ role: z.enum(["owner", "parent", "device"]) })),
   })
   .meta({ id: "Me" });
@@ -28,16 +29,17 @@ export const getMe = endpoint({
         .eq("user_id", caller.id)
         .maybeSingle();
       const h = device?.households && !device.revoked_at ? [{ ...toHousehold(device.households), role: "device" as const }] : [];
-      return { id: caller.id, kind: "device" as const, displayName: null, households: h };
+      return { id: caller.id, kind: "device" as const, displayName: null, termsAccepted: false, households: h };
     }
     const [profile, members] = await Promise.all([
-      db.from("profiles").select("display_name").eq("id", caller.id).maybeSingle(),
+      db.from("profiles").select("display_name, terms_accepted_at").eq("id", caller.id).maybeSingle(),
       db.from("household_members").select("role, households(*)").eq("user_id", caller.id),
     ]);
     return {
       id: caller.id,
       kind: "parent" as const,
       displayName: profile.data?.display_name ?? null,
+      termsAccepted: Boolean(profile.data?.terms_accepted_at),
       households: must(members).flatMap((m) => (m.households ? [{ ...toHousehold(m.households), role: m.role }] : [])),
     };
   },
@@ -50,10 +52,16 @@ export const createHousehold = endpoint({
   summary: "Start a family (you become its owner)",
   access: "account",
   status: 201,
-  body: z.object({ name: z.string().trim().min(1).max(80), timezone: z.string().min(1) }),
+  body: z.object({
+    name: z.string().trim().min(1).max(80),
+    timezone: z.string().min(1),
+    acceptTerms: z.boolean().optional().meta({ description: "Needed when Me.termsAccepted is false (first Google / Apple sign-in)." }),
+  }),
   response: Household,
   async handler({ db, body }) {
-    return toHousehold(must(await db.rpc("create_household", { name: body.name, timezone: body.timezone })));
+    return toHousehold(
+      must(await db.rpc("create_household", { name: body.name, timezone: body.timezone, accept_terms: body.acceptTerms ?? false })),
+    );
   },
 });
 

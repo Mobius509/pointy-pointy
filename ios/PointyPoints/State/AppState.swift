@@ -1,5 +1,7 @@
+import AuthenticationServices
 import Foundation
 import Observation
+import SwiftUI // WebAuthenticationSession (Google sign-in)
 
 /// Who's using the app, and where they are: the same routing as the web
 /// (`/start`, `/parent/setup`, `/parent`, `/kid/join`, `/kid`).
@@ -100,6 +102,45 @@ final class AppState {
             return nil
         }
         return email
+    }
+
+    /// "Continue with Google": Supabase's hosted sign-in in Apple's secure web
+    /// sheet, then back into the app with a code (PKCE). A first sign-in makes
+    /// the account; setup then asks for the terms consent.
+    func signInWithGoogle(using session: WebAuthenticationSession) async throws {
+        guard let auth else { return }
+        let (url, verifier) = await auth.authorizeURL(provider: "google")
+        let callback: URL
+        do {
+            callback = try await session.authenticate(using: url, callbackURLScheme: AuthClient.callbackScheme)
+        } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
+            return
+        } catch {
+            throw AuthError(message: "Sign-in was cancelled or didn't finish — try again.")
+        }
+        let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        guard let code = items.first(where: { $0.name == "code" })?.value else {
+            throw AuthError(message: "Sign-in was cancelled or didn't finish — try again.")
+        }
+        try await auth.exchange(code: code, verifier: verifier)
+        await load()
+    }
+
+    /// Sign in with Apple's sheet: its identity token, checked against our nonce.
+    func signInWithApple(_ result: Result<ASAuthorization, Error>, nonce: String) async throws {
+        guard let auth else { return }
+        switch result {
+        case .failure(let error as ASAuthorizationError) where error.code == .canceled:
+            return
+        case .failure:
+            throw AuthError(message: "Sign in with Apple didn't finish — try again.")
+        case .success(let authorization):
+            guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+                  let data = credential.identityToken, let token = String(data: data, encoding: .utf8)
+            else { throw AuthError(message: "Sign in with Apple didn't finish — try again.") }
+            try await auth.signInWithApple(idToken: token, nonce: nonce)
+            await load()
+        }
     }
 
     func signOut() async {
